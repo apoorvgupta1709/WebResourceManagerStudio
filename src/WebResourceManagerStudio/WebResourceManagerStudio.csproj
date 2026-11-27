@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WebResourceManagerStudio</AssemblyName>
+    <RootNamespace>WebResourceManagerStudio</RootNamespace>
+    <OutputType>Library</OutputType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWindowsForms>true</UseWindowsForms>
+
+    <!-- NuGet Package Properties -->
+    <PackageId>WebResourceManagerStudio</PackageId>
+    <Version>1.0.0</Version>
+    <Title>WebResource Manager Studio for XrmToolBox</Title>
+    <Authors>Apoorv Gupta</Authors>
+    <Company>Apoorv Gupta</Company>
+    <Description>Modern, high-performance WebResource Manager &amp; Live Code Studio for Microsoft Dataverse &amp; Dynamics 365. Features solution-centric filtering, multi-tab code editor, live HTML/SVG preview, Dynamics 365 Xrm code linter &amp; deprecation detector, local folder repository live sync, and 1-click snapshot rollback.</Description>
+    <PackageProjectUrl>https://github.com/apoorvgupta1709/WebResourceManagerStudio</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/apoorvgupta1709/WebResourceManagerStudio</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dynamics365;PowerApps;Dataverse;WebResource;JavaScript;HTML;CSS;SVG;CodeEditor;Sync;Linter;PublishXml</PackageTags>
+    <PackageReleaseNotes>Initial release of WebResource Manager Studio: Solution-filtered tree explorer, multi-tab code editor with formatting, embedded live HTML/SVG preview, Dynamics 365 deprecation linter, local folder disk sync, and snapshot rollback.</PackageReleaseNotes>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Logo & Icon Specification (Dual Format for XrmToolBox Portal Compliance) -->
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageIconUrl>https://raw.githubusercontent.com/apoorvgupta1709/WebResourceManagerStudio/main/icon.png</PackageIconUrl>
+
+    <!-- Package Layout Compliance for XrmToolBox Portal -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddPluginFilesToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CrmSdk.CoreAssemblies" Version="9.0.2.56" />
+    <PackageReference Include="XrmToolBoxPackage" Version="1.2023.10.67" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="icon.png" Pack="true" PackagePath="" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <Target Name="AddPluginFilesToPackage">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)">
+        <PackagePath>lib\net48\Plugins</PackagePath>
+      </TfmSpecificPackageFile>
+      <TfmSpecificPackageFile Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')">
+        <PackagePath>lib\net48\Plugins</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
+
+</Project>

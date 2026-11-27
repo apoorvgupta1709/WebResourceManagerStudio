@@ -1,0 +1,11 @@
+﻿## Visual Studio / .NET
+bin/
+obj/
+dist/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+*.nupkg
