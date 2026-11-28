@@ -182,6 +182,7 @@ namespace WebResourceManagerStudio.Models
 
     public class CodeLintIssue
     {
+        public string ResourceName { get; set; } = string.Empty;
         public string Severity { get; set; } = "Warning"; // Deprecation, Warning, Error, Info
         public int LineNumber { get; set; }
         public string IssueTitle { get; set; } = string.Empty;

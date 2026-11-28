@@ -7,7 +7,7 @@ namespace WebResourceManagerStudio.Services
 {
     public class WebResourceLinterService
     {
-        public List<CodeLintIssue> LintJavaScript(string jsCode)
+        public List<CodeLintIssue> LintJavaScript(string jsCode, string resourceName = "")
         {
             var issues = new List<CodeLintIssue>();
             if (string.IsNullOrWhiteSpace(jsCode)) return issues;
@@ -43,6 +43,7 @@ namespace WebResourceManagerStudio.Services
 
                     issues.Add(new CodeLintIssue
                     {
+                        ResourceName = resourceName,
                         Severity = "Deprecation",
                         LineNumber = lineNum,
                         IssueTitle = title,
@@ -58,6 +59,7 @@ namespace WebResourceManagerStudio.Services
                 {
                     issues.Add(new CodeLintIssue
                     {
+                        ResourceName = resourceName,
                         Severity = "Critical",
                         LineNumber = lineNum,
                         IssueTitle = "Blocking Synchronous XMLHttpRequest",
@@ -73,6 +75,7 @@ namespace WebResourceManagerStudio.Services
                 {
                     issues.Add(new CodeLintIssue
                     {
+                        ResourceName = resourceName,
                         Severity = "Warning",
                         LineNumber = lineNum,
                         IssueTitle = "Unsupported Direct DOM Manipulation",
@@ -86,6 +89,7 @@ namespace WebResourceManagerStudio.Services
                 {
                     issues.Add(new CodeLintIssue
                     {
+                        ResourceName = resourceName,
                         Severity = "Warning",
                         LineNumber = lineNum,
                         IssueTitle = "Leftover 'debugger' Statement",
@@ -101,6 +105,7 @@ namespace WebResourceManagerStudio.Services
                 {
                     issues.Add(new CodeLintIssue
                     {
+                        ResourceName = resourceName,
                         Severity = "Error",
                         LineNumber = lineNum,
                         IssueTitle = "Insecure eval() Execution",

@@ -89,6 +89,7 @@ namespace WebResourceManagerStudio.UI
             this.tabLinter = new System.Windows.Forms.TabPage();
             this.dgvLinter = new System.Windows.Forms.DataGridView();
             this.pnlLinterTop = new System.Windows.Forms.Panel();
+            this.btnScanAllSolution = new System.Windows.Forms.Button();
             this.btnApplyQuickFix = new System.Windows.Forms.Button();
             this.lblLinterSummary = new System.Windows.Forms.Label();
             this.tabSync = new System.Windows.Forms.TabPage();
@@ -988,10 +989,12 @@ namespace WebResourceManagerStudio.UI
             this.dgvLinter.Size = new System.Drawing.Size(912, 425);
             this.dgvLinter.TabIndex = 1;
             this.dgvLinter.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvLinter_CellFormatting);
+            this.dgvLinter.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvLinter_CellDoubleClick);
             // 
             // pnlLinterTop
             // 
             this.pnlLinterTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.pnlLinterTop.Controls.Add(this.btnScanAllSolution);
             this.pnlLinterTop.Controls.Add(this.btnApplyQuickFix);
             this.pnlLinterTop.Controls.Add(this.lblLinterSummary);
             this.pnlLinterTop.Dock = System.Windows.Forms.DockStyle.Top;
@@ -999,6 +1002,21 @@ namespace WebResourceManagerStudio.UI
             this.pnlLinterTop.Name = "pnlLinterTop";
             this.pnlLinterTop.Size = new System.Drawing.Size(912, 42);
             this.pnlLinterTop.TabIndex = 0;
+            // 
+            // btnScanAllSolution
+            // 
+            this.btnScanAllSolution.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnScanAllSolution.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(79)))), ((int)(((byte)(70)))), ((int)(((byte)(229)))));
+            this.btnScanAllSolution.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnScanAllSolution.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnScanAllSolution.ForeColor = System.Drawing.Color.White;
+            this.btnScanAllSolution.Location = new System.Drawing.Point(515, 6);
+            this.btnScanAllSolution.Name = "btnScanAllSolution";
+            this.btnScanAllSolution.Size = new System.Drawing.Size(190, 30);
+            this.btnScanAllSolution.TabIndex = 2;
+            this.btnScanAllSolution.Text = "🔍 Audit All Resources";
+            this.btnScanAllSolution.UseVisualStyleBackColor = false;
+            this.btnScanAllSolution.Click += new System.EventHandler(this.btnScanAllSolution_Click);
             // 
             // btnApplyQuickFix
             // 
@@ -1314,6 +1332,7 @@ namespace WebResourceManagerStudio.UI
         private System.Windows.Forms.TabPage tabLinter;
         private System.Windows.Forms.DataGridView dgvLinter;
         private System.Windows.Forms.Panel pnlLinterTop;
+        private System.Windows.Forms.Button btnScanAllSolution;
         private System.Windows.Forms.Button btnApplyQuickFix;
         private System.Windows.Forms.Label lblLinterSummary;
         private System.Windows.Forms.TabPage tabSync;

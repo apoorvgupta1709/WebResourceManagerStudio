@@ -74,10 +74,11 @@ namespace WebResourceManagerStudio.UI
         {
             dgvLinter.AutoGenerateColumns = false;
             dgvLinter.Columns.Clear();
-            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Severity", HeaderText = "Severity", Width = 110 });
-            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "LineNumber", HeaderText = "Line #", Width = 80 });
-            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "IssueTitle", HeaderText = "Issue Category", Width = 230 });
-            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Snippet", HeaderText = "Code Snippet", Width = 260 });
+            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ResourceName", HeaderText = "Web Resource", Width = 180 });
+            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Severity", HeaderText = "Severity", Width = 95 });
+            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "LineNumber", HeaderText = "Line #", Width = 70 });
+            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "IssueTitle", HeaderText = "Issue Category", Width = 220 });
+            dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Snippet", HeaderText = "Code Snippet", Width = 250 });
             dgvLinter.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Recommendation", HeaderText = "Prescribed Remediation", Width = 340 });
         }
 
@@ -529,19 +530,43 @@ namespace WebResourceManagerStudio.UI
 
         private void RunLinterOnActiveCode()
         {
-            if (_activeResource == null || !_activeResource.IsJavaScript || string.IsNullOrEmpty(_activeResource.TextContent))
+            if (_activeResource == null || string.IsNullOrEmpty(_activeResource.TextContent))
             {
                 _currentIssues.Clear();
                 dgvLinter.DataSource = null;
                 lblCardLinterVal.Text = "0 Warnings";
-                lblLinterSummary.Text = "Code analysis: No issues detected.";
+                lblCardLinterVal.ForeColor = Color.FromArgb(16, 185, 129);
+                lblLinterSummary.Text = "Code analysis: Please select a JavaScript (*.js) or HTML (*.html) web resource.";
                 return;
             }
 
-            _currentIssues = _linterService.LintJavaScript(_activeResource.TextContent ?? string.Empty);
+            // Support both JavaScript and HTML web resources
+            if (!_activeResource.IsJavaScript && !_activeResource.IsHtml)
+            {
+                _currentIssues.Clear();
+                dgvLinter.DataSource = null;
+                lblCardLinterVal.Text = "0 Warnings";
+                lblCardLinterVal.ForeColor = Color.FromArgb(16, 185, 129);
+                lblLinterSummary.Text = $"Code analysis: '{_activeResource.FileName}' is a {_activeResource.TypeName}. Only scripts and HTML web resources contain executable code.";
+                return;
+            }
+
+            _currentIssues = _linterService.LintJavaScript(_activeResource.TextContent ?? string.Empty, _activeResource.FileName);
+            dgvLinter.DataSource = null;
             dgvLinter.DataSource = _currentIssues;
-            lblCardLinterVal.Text = $"{_currentIssues.Count} Warnings";
-            lblLinterSummary.Text = $"Code analysis: {_currentIssues.Count} issue(s) detected in '{_activeResource.FileName}'.";
+
+            if (_currentIssues.Count > 0)
+            {
+                lblCardLinterVal.Text = $"{_currentIssues.Count} Warnings";
+                lblCardLinterVal.ForeColor = Color.FromArgb(239, 68, 68);
+                lblLinterSummary.Text = $"⚠ Found {_currentIssues.Count} issue(s) in '{_activeResource.FileName}'. Click 'Apply Selected Fix' or double-click row to navigate.";
+            }
+            else
+            {
+                lblCardLinterVal.Text = "0 Warnings";
+                lblCardLinterVal.ForeColor = Color.FromArgb(16, 185, 129);
+                lblLinterSummary.Text = $"✓ Code Quality Passed: 0 deprecation or anti-pattern issues detected in '{_activeResource.FileName}'. Code is 100% compliant!";
+            }
         }
 
         private void tsbSave_Click(object sender, EventArgs e)
@@ -728,6 +753,118 @@ namespace WebResourceManagerStudio.UI
         {
             tabControlEditor.SelectedTab = tabLinter;
             RunLinterOnActiveCode();
+        }
+
+        private void btnScanAllSolution_Click(object sender, EventArgs e)
+        {
+            if (_dataService == null) return;
+
+            var listToScan = (_filteredResources.Count > 0 ? _filteredResources : _allResources)
+                .Where(r => r.IsJavaScript || r.IsHtml).ToList();
+
+            if (listToScan.Count == 0)
+            {
+                MessageBox.Show("No JavaScript or HTML web resources found to audit in current filter.", "Scan All", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            progressBar.Visible = true;
+            progressBar.Style = ProgressBarStyle.Marquee;
+            lblStatus.Text = $"Auditing {listToScan.Count} web resources for D365 code quality...";
+
+            WorkAsync(new WorkAsyncInfo
+            {
+                Message = "Scanning solution web resources for deprecations...",
+                Work = (worker, args) =>
+                {
+                    worker.WorkerReportsProgress = true;
+                    var allIssues = new List<CodeLintIssue>();
+                    for (int i = 0; i < listToScan.Count; i++)
+                    {
+                        var r = listToScan[i];
+                        if (worker.WorkerReportsProgress)
+                        {
+                            try { worker.ReportProgress((int)((i + 1) * 100.0 / listToScan.Count), $"Analyzing {r.FileName}..."); } catch {}
+                        }
+
+                        string content = r.TextContent ?? string.Empty;
+                        if (string.IsNullOrEmpty(content) && _dataService != null)
+                        {
+                            string b64 = _dataService.RetrieveWebResourceContent(r.Id);
+                            r.SetContentFromBase64(b64);
+                            content = r.TextContent ?? string.Empty;
+                        }
+
+                        var fileIssues = _linterService.LintJavaScript(content, r.FileName);
+                        allIssues.AddRange(fileIssues);
+                    }
+                    args.Result = allIssues;
+                },
+                ProgressChanged = (args) =>
+                {
+                    lblStatus.Text = args.UserState?.ToString() ?? "Scanning web resources...";
+                },
+                PostWorkCallBack = (args) =>
+                {
+                    progressBar.Visible = false;
+                    if (args.Error != null)
+                    {
+                        MessageBox.Show($"Audit failed: {args.Error.Message}", "Linter Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    _currentIssues = (List<CodeLintIssue>)args.Result;
+                    dgvLinter.DataSource = null;
+                    dgvLinter.DataSource = _currentIssues;
+
+                    if (_currentIssues.Count > 0)
+                    {
+                        lblCardLinterVal.Text = $"{_currentIssues.Count} Warnings";
+                        lblCardLinterVal.ForeColor = Color.FromArgb(239, 68, 68);
+                        lblLinterSummary.Text = $"⚠ Solution Audit: Found {_currentIssues.Count} issue(s) across {listToScan.Count} web resources. Double-click any row to jump to code.";
+                    }
+                    else
+                    {
+                        lblCardLinterVal.Text = "0 Warnings";
+                        lblCardLinterVal.ForeColor = Color.FromArgb(16, 185, 129);
+                        lblLinterSummary.Text = $"✓ Solution Audit Passed: Scanned all {listToScan.Count} web resources. 0 deprecations or anti-patterns detected!";
+                    }
+
+                    lblStatus.Text = $"Audit complete: {_currentIssues.Count} issue(s) detected across {listToScan.Count} files.";
+                }
+            });
+        }
+
+        private void dgvLinter_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.RowIndex >= _currentIssues.Count) return;
+            var issue = _currentIssues[e.RowIndex];
+
+            if (!string.IsNullOrEmpty(issue.ResourceName))
+            {
+                var targetRes = _allResources.FirstOrDefault(r => r.Name.Equals(issue.ResourceName, StringComparison.OrdinalIgnoreCase) || r.FileName.Equals(issue.ResourceName, StringComparison.OrdinalIgnoreCase));
+                if (targetRes != null && targetRes != _activeResource)
+                {
+                    LoadResourceIntoEditor(targetRes);
+                }
+            }
+
+            tabControlEditor.SelectedTab = tabCodeEditor;
+
+            if (issue.LineNumber > 0 && txtCodeEditor.Lines.Length >= issue.LineNumber)
+            {
+                try
+                {
+                    int charIndex = txtCodeEditor.GetFirstCharIndexFromLine(issue.LineNumber - 1);
+                    if (charIndex >= 0)
+                    {
+                        txtCodeEditor.Select(charIndex, txtCodeEditor.Lines[issue.LineNumber - 1].Length);
+                        txtCodeEditor.ScrollToCaret();
+                        txtCodeEditor.Focus();
+                    }
+                }
+                catch {}
+            }
         }
 
         private void btnApplyQuickFix_Click(object sender, EventArgs e)
