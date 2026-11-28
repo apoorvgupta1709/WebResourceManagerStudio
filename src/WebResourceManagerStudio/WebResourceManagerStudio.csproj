@@ -12,7 +12,7 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>WebResourceManagerStudio</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Title>WebResource Manager Studio for XrmToolBox</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
@@ -21,7 +21,7 @@
     <RepositoryUrl>https://github.com/apoorvgupta1709/WebResourceManagerStudio</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dynamics365;PowerApps;Dataverse;WebResource;JavaScript;HTML;CSS;SVG;CodeEditor;Sync;Linter;PublishXml</PackageTags>
-    <PackageReleaseNotes>Initial release of WebResource Manager Studio: Solution-filtered tree explorer, multi-tab code editor with formatting, embedded live HTML/SVG preview, Dynamics 365 deprecation linter, local folder disk sync, and snapshot rollback.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.0.1: Fixed solution web resource filtering by mapping solutioncomponent records, added exclusion of Microsoft internal libraries (cc_, msdyn_, adx_, etc.), fixed auto-editor loading to display only true solution code.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>

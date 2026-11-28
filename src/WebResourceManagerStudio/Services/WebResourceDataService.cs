@@ -57,9 +57,53 @@ namespace WebResourceManagerStudio.Services
             return list;
         }
 
-        public List<WebResourceItem> RetrieveWebResources(Guid? solutionId = null, bool unmanagedOnly = false, Action<int, string>? progress = null)
+        public Dictionary<Guid, HashSet<Guid>> RetrieveResourceToSolutionsMap(Action<int, string>? progress = null)
         {
-            progress?.Invoke(20, "Querying web resource records...");
+            progress?.Invoke(25, "Mapping web resources to solutions...");
+            var map = new Dictionary<Guid, HashSet<Guid>>();
+
+            var scQe = new QueryExpression("solutioncomponent")
+            {
+                ColumnSet = new ColumnSet("solutionid", "objectid"),
+                Criteria = new FilterExpression(LogicalOperator.And),
+                PageInfo = new PagingInfo { PageNumber = 1, Count = 5000 }
+            };
+            scQe.Criteria.AddCondition("componenttype", ConditionOperator.Equal, 61);
+
+            while (true)
+            {
+                var scResp = _service.RetrieveMultiple(scQe);
+                foreach (var sc in scResp.Entities)
+                {
+                    var solId = sc.GetAttributeValue<Guid>("solutionid");
+                    var objId = sc.GetAttributeValue<Guid>("objectid");
+
+                    if (objId != Guid.Empty && solId != Guid.Empty)
+                    {
+                        if (!map.TryGetValue(objId, out var set))
+                        {
+                            set = new HashSet<Guid>();
+                            map[objId] = set;
+                        }
+                        set.Add(solId);
+                    }
+                }
+
+                if (!scResp.MoreRecords) break;
+                scQe.PageInfo.PageNumber++;
+                scQe.PageInfo.PagingCookie = scResp.PagingCookie;
+            }
+
+            return map;
+        }
+
+        public List<WebResourceItem> RetrieveWebResources(
+            Guid? solutionId = null,
+            bool unmanagedOnly = false,
+            Dictionary<Guid, HashSet<Guid>>? resourceToSolutionsMap = null,
+            Action<int, string>? progress = null)
+        {
+            progress?.Invoke(40, "Querying web resource records...");
 
             HashSet<Guid>? solutionWebResourceIds = null;
             if (solutionId.HasValue && solutionId.Value != Guid.Empty)
@@ -107,7 +151,7 @@ namespace WebResourceManagerStudio.Services
 
             while (true)
             {
-                progress?.Invoke(Math.Min(80, 20 + page * 10), $"Retrieving web resource records (page {page})...");
+                progress?.Invoke(Math.Min(80, 40 + page * 10), $"Retrieving web resource records (page {page})...");
                 var resp = _service.RetrieveMultiple(qe);
 
                 foreach (var ent in resp.Entities)
@@ -120,7 +164,7 @@ namespace WebResourceManagerStudio.Services
                     int typeCode = ent.Contains("webresourcetype") && ent["webresourcetype"] is OptionSetValue osv ? osv.Value : 0;
                     var modBy = ent.GetAttributeValue<EntityReference>("modifiedby");
 
-                    results.Add(new WebResourceItem
+                    var item = new WebResourceItem
                     {
                         Id = ent.Id,
                         Name = ent.GetAttributeValue<string>("name") ?? string.Empty,
@@ -131,7 +175,17 @@ namespace WebResourceManagerStudio.Services
                         IsCustomizable = ent.Contains("iscustomizable") ? ent.GetAttributeValue<BooleanManagedProperty>("iscustomizable").Value : true,
                         ModifiedOn = ent.GetAttributeValue<DateTime?>("modifiedon"),
                         ModifiedByName = modBy?.Name ?? string.Empty
-                    });
+                    };
+
+                    if (resourceToSolutionsMap != null && resourceToSolutionsMap.TryGetValue(ent.Id, out var solIds))
+                    {
+                        foreach (var sId in solIds)
+                        {
+                            item.SolutionIds.Add(sId);
+                        }
+                    }
+
+                    results.Add(item);
                 }
 
                 if (!resp.MoreRecords) break;
@@ -195,7 +249,7 @@ namespace WebResourceManagerStudio.Services
             Guid id = _service.Create(ent);
 
             // Link to solution if specified
-            if (!string.IsNullOrEmpty(solutionUniqueName) && !solutionUniqueName.Equals("Default", StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrEmpty(solutionUniqueName) && !string.Equals(solutionUniqueName, "Default", StringComparison.OrdinalIgnoreCase))
             {
                 try
                 {

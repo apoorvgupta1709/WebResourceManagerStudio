@@ -42,6 +42,7 @@ namespace WebResourceManagerStudio.UI
             this.lblType = new System.Windows.Forms.Label();
             this.cbTypeFilter = new System.Windows.Forms.ComboBox();
             this.chkCustomOnly = new System.Windows.Forms.CheckBox();
+            this.chkHideSystem = new System.Windows.Forms.CheckBox();
             this.pnlCards = new System.Windows.Forms.Panel();
             this.pnlCardTotal = new System.Windows.Forms.Panel();
             this.lblCardTotalVal = new System.Windows.Forms.Label();
@@ -329,6 +330,7 @@ namespace WebResourceManagerStudio.UI
             // pnlFilterBar
             // 
             this.pnlFilterBar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.pnlFilterBar.Controls.Add(this.chkHideSystem);
             this.pnlFilterBar.Controls.Add(this.chkCustomOnly);
             this.pnlFilterBar.Controls.Add(this.cbTypeFilter);
             this.pnlFilterBar.Controls.Add(this.lblType);
@@ -400,11 +402,26 @@ namespace WebResourceManagerStudio.UI
             this.chkCustomOnly.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(79)))), ((int)(((byte)(70)))), ((int)(((byte)(229)))));
             this.chkCustomOnly.Location = new System.Drawing.Point(710, 9);
             this.chkCustomOnly.Name = "chkCustomOnly";
-            this.chkCustomOnly.Size = new System.Drawing.Size(260, 24);
+            this.chkCustomOnly.Size = new System.Drawing.Size(235, 24);
             this.chkCustomOnly.TabIndex = 4;
             this.chkCustomOnly.Text = "Custom Only (Exclude Managed)";
             this.chkCustomOnly.UseVisualStyleBackColor = true;
             this.chkCustomOnly.CheckedChanged += new System.EventHandler(this.chkCustomOnly_CheckedChanged);
+            // 
+            // chkHideSystem
+            // 
+            this.chkHideSystem.AutoSize = true;
+            this.chkHideSystem.Checked = true;
+            this.chkHideSystem.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkHideSystem.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.chkHideSystem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(29)))), ((int)(((byte)(72)))));
+            this.chkHideSystem.Location = new System.Drawing.Point(960, 9);
+            this.chkHideSystem.Name = "chkHideSystem";
+            this.chkHideSystem.Size = new System.Drawing.Size(230, 24);
+            this.chkHideSystem.TabIndex = 5;
+            this.chkHideSystem.Text = "Hide System Libraries";
+            this.chkHideSystem.UseVisualStyleBackColor = true;
+            this.chkHideSystem.CheckedChanged += new System.EventHandler(this.chkHideSystem_CheckedChanged);
             // 
             // pnlCards
             // 
@@ -1249,6 +1266,7 @@ namespace WebResourceManagerStudio.UI
         private System.Windows.Forms.Label lblType;
         private System.Windows.Forms.ComboBox cbTypeFilter;
         private System.Windows.Forms.CheckBox chkCustomOnly;
+        private System.Windows.Forms.CheckBox chkHideSystem;
         private System.Windows.Forms.Panel pnlCards;
         private System.Windows.Forms.Panel pnlCardTotal;
         private System.Windows.Forms.Label lblCardTotalVal;

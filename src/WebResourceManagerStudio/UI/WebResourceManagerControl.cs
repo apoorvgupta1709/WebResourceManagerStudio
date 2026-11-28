@@ -94,16 +94,22 @@ namespace WebResourceManagerStudio.UI
             progressBar.Style = ProgressBarStyle.Marquee;
             lblStatus.Text = "Retrieving Dataverse solutions and web resources...";
 
+            // Remember previous solution selection if any
+            Guid? prevSolId = (cbSolutionFilter.SelectedItem is SolutionItem sItem) ? sItem.SolutionId : (Guid?)null;
+
             WorkAsync(new WorkAsyncInfo
             {
                 Message = "Loading web resource catalog...",
                 Work = (worker, args) =>
                 {
-                    worker.ReportProgress(20, "Loading solutions...");
+                    worker.ReportProgress(15, "Loading solutions...");
                     var solutions = _dataService.RetrieveSolutions();
 
-                    worker.ReportProgress(50, "Loading web resources...");
-                    var resources = _dataService.RetrieveWebResources(null, false, (pct, msg) => worker.ReportProgress(pct, msg));
+                    worker.ReportProgress(35, "Mapping web resources to solutions...");
+                    var resToSolMap = _dataService.RetrieveResourceToSolutionsMap((pct, msg) => worker.ReportProgress(pct, msg));
+
+                    worker.ReportProgress(55, "Loading web resources catalog...");
+                    var resources = _dataService.RetrieveWebResources(null, false, resToSolMap, (pct, msg) => worker.ReportProgress(pct, msg));
 
                     args.Result = Tuple.Create(solutions, resources);
                 },
@@ -128,11 +134,17 @@ namespace WebResourceManagerStudio.UI
                     // Populate solutions filter
                     cbSolutionFilter.Items.Clear();
                     cbSolutionFilter.Items.Add("All Solutions (Global Catalog)");
-                    foreach (var s in _solutions)
+                    int selectedIdx = 0;
+                    for (int i = 0; i < _solutions.Count; i++)
                     {
+                        var s = _solutions[i];
                         cbSolutionFilter.Items.Add(s);
+                        if (prevSolId.HasValue && s.SolutionId == prevSolId.Value)
+                        {
+                            selectedIdx = i + 1;
+                        }
                     }
-                    cbSolutionFilter.SelectedIndex = 0;
+                    cbSolutionFilter.SelectedIndex = selectedIdx;
 
                     ApplyFiltersAndBuildTree();
                     lblStatus.Text = $"Catalog loaded: {_allResources.Count} web resources across {_solutions.Count} solutions.";
@@ -144,6 +156,7 @@ namespace WebResourceManagerStudio.UI
         {
             string search = txtSearchTree.Text.Trim();
             bool customOnly = chkCustomOnly.Checked;
+            bool hideSystem = chkHideSystem.Checked;
             int typeIdx = cbTypeFilter.SelectedIndex;
 
             Guid? solId = null;
@@ -159,8 +172,28 @@ namespace WebResourceManagerStudio.UI
 
             _filteredResources = _allResources.Where(r =>
             {
-                if (customOnly && r.IsManaged) return false;
+                // 1. Filter by Target Solution
+                if (solId.HasValue && solId.Value != Guid.Empty)
+                {
+                    if (!r.SolutionIds.Contains(solId.Value))
+                    {
+                        return false;
+                    }
+                }
 
+                // 2. Custom Only Filter (Exclude Managed and System resources)
+                if (customOnly && (r.IsManaged || r.IsSystemResource))
+                {
+                    return false;
+                }
+
+                // 3. Hide System Libraries Filter
+                if (hideSystem && r.IsSystemResource)
+                {
+                    return false;
+                }
+
+                // 4. Type Filter
                 if (typeIdx > 0)
                 {
                     bool matchType = typeIdx switch
@@ -177,6 +210,7 @@ namespace WebResourceManagerStudio.UI
                     if (!matchType) return false;
                 }
 
+                // 5. Search Text Filter
                 if (!string.IsNullOrEmpty(search))
                 {
                     if (r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0 &&
@@ -258,6 +292,62 @@ namespace WebResourceManagerStudio.UI
 
             tvWebResources.ExpandAll();
             tvWebResources.EndUpdate();
+
+            // Synchronize active editor content with filtered selection
+            if (_filteredResources.Count > 0)
+            {
+                if (_activeResource == null || !_filteredResources.Contains(_activeResource))
+                {
+                    TreeNode? firstLeaf = FindFirstLeafNode(tvWebResources.Nodes);
+                    if (firstLeaf?.Tag is WebResourceItem firstRes)
+                    {
+                        tvWebResources.SelectedNode = firstLeaf;
+                        LoadResourceIntoEditor(firstRes);
+                    }
+                }
+            }
+            else
+            {
+                ClearEditor();
+            }
+        }
+
+        private TreeNode? FindFirstLeafNode(TreeNodeCollection nodes)
+        {
+            foreach (TreeNode node in nodes)
+            {
+                if (node.Tag is WebResourceItem) return node;
+                if (node.Nodes.Count > 0)
+                {
+                    var child = FindFirstLeafNode(node.Nodes);
+                    if (child != null) return child;
+                }
+            }
+            return null;
+        }
+
+        private void ClearEditor()
+        {
+            _activeResource = null;
+            lblActiveFilePath.Text = "No web resources match current filter";
+            lblActiveFileMeta.Text = string.Empty;
+            _isUpdatingCode = true;
+            try
+            {
+                txtCodeEditor.Text = string.Empty;
+                txtCodeEditor.ReadOnly = true;
+                UpdateLineNumbers();
+                wbHtmlPreview.Visible = false;
+                picImagePreview.Visible = false;
+                _currentIssues.Clear();
+                dgvLinter.DataSource = null;
+                lblCardLinterVal.Text = "0 Warnings";
+                lblCardLinterVal.ForeColor = Color.FromArgb(16, 185, 129);
+            }
+            finally
+            {
+                _isUpdatingCode = false;
+            }
         }
 
         private void tvWebResources_AfterSelect(object sender, TreeViewEventArgs e)
@@ -669,6 +759,15 @@ namespace WebResourceManagerStudio.UI
                         };
                         newItem.SetContentFromBase64(dlg.ResultBase64Content);
 
+                        if (!string.IsNullOrEmpty(dlg.ResultSolutionUniqueName))
+                        {
+                            var targetSol = _solutions.FirstOrDefault(s => s.UniqueName.Equals(dlg.ResultSolutionUniqueName, StringComparison.OrdinalIgnoreCase));
+                            if (targetSol != null)
+                            {
+                                newItem.SolutionIds.Add(targetSol.SolutionId);
+                            }
+                        }
+
                         _allResources.Add(newItem);
                         ApplyFiltersAndBuildTree();
                         LoadResourceIntoEditor(newItem);
@@ -855,6 +954,11 @@ namespace WebResourceManagerStudio.UI
         }
 
         private void chkCustomOnly_CheckedChanged(object sender, EventArgs e)
+        {
+            ApplyFiltersAndBuildTree();
+        }
+
+        private void chkHideSystem_CheckedChanged(object sender, EventArgs e)
         {
             ApplyFiltersAndBuildTree();
         }

@@ -32,20 +32,27 @@ namespace WebResourceManagerStudio.Models
         public DateTime? ModifiedOn { get; set; }
         public string ModifiedByName { get; set; } = string.Empty;
 
+        // Solution membership tracking
+        public System.Collections.Generic.HashSet<Guid> SolutionIds { get; } = new System.Collections.Generic.HashSet<Guid>();
+
         // Content management
         public string? Base64Content { get; set; }
         public string? TextContent { get; set; }
         public string? InitialContent { get; set; }
         public bool IsDirty => TextContent != null && InitialContent != null && TextContent != InitialContent;
 
+        // Normalized Name without leading slashes
+        public string NormalizedName => (Name ?? string.Empty).Trim().TrimStart('/', '\\');
+
         // Derived Path & Display Helpers
         public string VirtualPath
         {
             get
             {
-                int lastSlash = Name.LastIndexOf('/');
-                if (lastSlash < 0) lastSlash = Name.LastIndexOf('\\');
-                return lastSlash > 0 ? Name.Substring(0, lastSlash) : string.Empty;
+                string n = NormalizedName;
+                int lastSlash = n.LastIndexOf('/');
+                if (lastSlash < 0) lastSlash = n.LastIndexOf('\\');
+                return lastSlash > 0 ? n.Substring(0, lastSlash) : string.Empty;
             }
         }
 
@@ -53,9 +60,49 @@ namespace WebResourceManagerStudio.Models
         {
             get
             {
-                int lastSlash = Name.LastIndexOf('/');
-                if (lastSlash < 0) lastSlash = Name.LastIndexOf('\\');
-                return lastSlash >= 0 && lastSlash < Name.Length - 1 ? Name.Substring(lastSlash + 1) : Name;
+                string n = NormalizedName;
+                int lastSlash = n.LastIndexOf('/');
+                if (lastSlash < 0) lastSlash = n.LastIndexOf('\\');
+                return lastSlash >= 0 && lastSlash < n.Length - 1 ? n.Substring(lastSlash + 1) : n;
+            }
+        }
+
+        // Detection of Microsoft Out-of-the-box internal libraries and system web resources
+        public bool IsSystemResource
+        {
+            get
+            {
+                if (IsManaged) return true;
+                if (!IsCustomizable) return true;
+
+                string n = NormalizedName;
+
+                // Known system prefixes and paths in Dynamics 365 / Dataverse
+                string[] sysPrefixes = new[]
+                {
+                    "cc_", "msdyn_", "msdynce_", "adx_", "ms_", "msa_", "mspp_", "mscat_",
+                    "AppCommon/", "Activities/", "CRM/", "Localization/", "SLAKPI/", "SLAManagement/",
+                    "strings/", "strings_", "Audit", "DataManagement", "DocumentManagement", "EmailConfig"
+                };
+
+                foreach (var p in sysPrefixes)
+                {
+                    if (n.StartsWith(p, StringComparison.OrdinalIgnoreCase)) return true;
+                }
+
+                if (n.IndexOf("wijmo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    n.IndexOf("mscommon", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return true;
+                }
+
+                // Check versioned internal library pattern like "1.2.20/libs/..." or "5.20172..."
+                if (System.Text.RegularExpressions.Regex.IsMatch(n, @"^[0-9]+\.[0-9]+"))
+                {
+                    return true;
+                }
+
+                return false;
             }
         }
 
