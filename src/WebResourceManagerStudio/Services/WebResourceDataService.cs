@@ -57,41 +57,63 @@ namespace WebResourceManagerStudio.Services
             return list;
         }
 
+        private static Guid GetGuidSafe(Entity entity, string attributeName)
+        {
+            if (!entity.Contains(attributeName) || entity[attributeName] == null) return Guid.Empty;
+            var val = entity[attributeName];
+            if (val is Guid g) return g;
+            if (val is EntityReference er) return er.Id;
+            if (val is AliasedValue av && av.Value != null)
+            {
+                if (av.Value is Guid avg) return avg;
+                if (av.Value is EntityReference aver) return aver.Id;
+            }
+            if (Guid.TryParse(val.ToString(), out var parsed)) return parsed;
+            return Guid.Empty;
+        }
+
         public Dictionary<Guid, HashSet<Guid>> RetrieveResourceToSolutionsMap(Action<int, string>? progress = null)
         {
             progress?.Invoke(25, "Mapping web resources to solutions...");
             var map = new Dictionary<Guid, HashSet<Guid>>();
 
-            var scQe = new QueryExpression("solutioncomponent")
+            try
             {
-                ColumnSet = new ColumnSet("solutionid", "objectid"),
-                Criteria = new FilterExpression(LogicalOperator.And),
-                PageInfo = new PagingInfo { PageNumber = 1, Count = 5000 }
-            };
-            scQe.Criteria.AddCondition("componenttype", ConditionOperator.Equal, 61);
-
-            while (true)
-            {
-                var scResp = _service.RetrieveMultiple(scQe);
-                foreach (var sc in scResp.Entities)
+                var scQe = new QueryExpression("solutioncomponent")
                 {
-                    var solId = sc.GetAttributeValue<Guid>("solutionid");
-                    var objId = sc.GetAttributeValue<Guid>("objectid");
+                    ColumnSet = new ColumnSet("solutionid", "objectid"),
+                    Criteria = new FilterExpression(LogicalOperator.And),
+                    PageInfo = new PagingInfo { PageNumber = 1, Count = 5000 }
+                };
+                scQe.Criteria.AddCondition("componenttype", ConditionOperator.Equal, 61);
 
-                    if (objId != Guid.Empty && solId != Guid.Empty)
+                while (true)
+                {
+                    var scResp = _service.RetrieveMultiple(scQe);
+                    foreach (var sc in scResp.Entities)
                     {
-                        if (!map.TryGetValue(objId, out var set))
-                        {
-                            set = new HashSet<Guid>();
-                            map[objId] = set;
-                        }
-                        set.Add(solId);
-                    }
-                }
+                        var solId = GetGuidSafe(sc, "solutionid");
+                        var objId = GetGuidSafe(sc, "objectid");
 
-                if (!scResp.MoreRecords) break;
-                scQe.PageInfo.PageNumber++;
-                scQe.PageInfo.PagingCookie = scResp.PagingCookie;
+                        if (objId != Guid.Empty && solId != Guid.Empty)
+                        {
+                            if (!map.TryGetValue(objId, out var set))
+                            {
+                                set = new HashSet<Guid>();
+                                map[objId] = set;
+                            }
+                            set.Add(solId);
+                        }
+                    }
+
+                    if (!scResp.MoreRecords) break;
+                    scQe.PageInfo.PageNumber++;
+                    scQe.PageInfo.PagingCookie = scResp.PagingCookie;
+                }
+            }
+            catch
+            {
+                // Graceful fallback if solutioncomponent table has permission or mapping restrictions
             }
 
             return map;
@@ -124,7 +146,7 @@ namespace WebResourceManagerStudio.Services
                     var scResp = _service.RetrieveMultiple(scQe);
                     foreach (var sc in scResp.Entities)
                     {
-                        var objId = sc.GetAttributeValue<Guid>("objectid");
+                        var objId = GetGuidSafe(sc, "objectid");
                         if (objId != Guid.Empty) solutionWebResourceIds.Add(objId);
                     }
                     if (!scResp.MoreRecords) break;
@@ -164,6 +186,16 @@ namespace WebResourceManagerStudio.Services
                     int typeCode = ent.Contains("webresourcetype") && ent["webresourcetype"] is OptionSetValue osv ? osv.Value : 0;
                     var modBy = ent.GetAttributeValue<EntityReference>("modifiedby");
 
+                    bool isCustomizable = true;
+                    if (ent.Contains("iscustomizable") && ent["iscustomizable"] is BooleanManagedProperty bmp)
+                    {
+                        isCustomizable = bmp.Value;
+                    }
+                    else if (ent.Contains("iscustomizable") && ent["iscustomizable"] is bool b)
+                    {
+                        isCustomizable = b;
+                    }
+
                     var item = new WebResourceItem
                     {
                         Id = ent.Id,
@@ -172,7 +204,7 @@ namespace WebResourceManagerStudio.Services
                         Description = ent.GetAttributeValue<string>("description") ?? string.Empty,
                         TypeCode = typeCode,
                         IsManaged = ent.GetAttributeValue<bool>("ismanaged"),
-                        IsCustomizable = ent.Contains("iscustomizable") ? ent.GetAttributeValue<BooleanManagedProperty>("iscustomizable").Value : true,
+                        IsCustomizable = isCustomizable,
                         ModifiedOn = ent.GetAttributeValue<DateTime?>("modifiedon"),
                         ModifiedByName = modBy?.Name ?? string.Empty
                     };
