@@ -13,9 +13,27 @@ namespace WebResourceManagerStudio.Services
             var results = new List<FolderSyncItem>();
             if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath)) return results;
 
-            var dvLookupByName = dataverseResources.ToDictionary(r => r.Name, r => r, StringComparer.OrdinalIgnoreCase);
-            var dvLookupByFileName = dataverseResources.GroupBy(r => r.FileName, StringComparer.OrdinalIgnoreCase)
-                                                       .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            var dvLookupByName = new Dictionary<string, WebResourceItem>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in dataverseResources)
+            {
+                if (!string.IsNullOrEmpty(r.Name) && !dvLookupByName.ContainsKey(r.Name))
+                {
+                    dvLookupByName[r.Name] = r;
+                }
+                if (!string.IsNullOrEmpty(r.NormalizedName) && !dvLookupByName.ContainsKey(r.NormalizedName))
+                {
+                    dvLookupByName[r.NormalizedName] = r;
+                }
+            }
+
+            var dvLookupByFileName = new Dictionary<string, WebResourceItem>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in dataverseResources)
+            {
+                if (!string.IsNullOrEmpty(r.FileName) && !dvLookupByFileName.ContainsKey(r.FileName))
+                {
+                    dvLookupByFileName[r.FileName] = r;
+                }
+            }
 
             var localFiles = Directory.GetFiles(folderPath, "*.*", SearchOption.AllDirectories);
 
@@ -87,10 +105,11 @@ namespace WebResourceManagerStudio.Services
             {
                 if (!matchedDvIds.Contains(r.Id))
                 {
+                    string safeRel = r.NormalizedName.Replace('/', Path.DirectorySeparatorChar);
                     results.Add(new FolderSyncItem
                     {
-                        LocalFilePath = Path.Combine(folderPath, r.Name.Replace('/', Path.DirectorySeparatorChar)),
-                        RelativePath = r.Name,
+                        LocalFilePath = Path.Combine(folderPath, safeRel),
+                        RelativePath = r.NormalizedName,
                         WebResourceName = r.Name,
                         Status = SyncStatus.DataverseOnly,
                         LocalModified = DateTime.MinValue,
@@ -114,14 +133,31 @@ namespace WebResourceManagerStudio.Services
             for (int i = 0; i < resources.Count; i++)
             {
                 var r = resources[i];
-                progress?.Invoke((int)((i + 1) * 100.0 / resources.Count), $"Exporting {r.Name}...");
+                progress?.Invoke((int)((i + 1) * 100.0 / resources.Count), $"Exporting {r.FileName} ({i + 1}/{resources.Count})...");
 
                 string b64 = r.Base64Content ?? (dataService != null ? dataService.RetrieveWebResourceContent(r.Id) : string.Empty);
                 if (string.IsNullOrEmpty(b64)) continue;
 
-                byte[] bytes = Convert.FromBase64String(b64);
-                string relativeFilePath = r.Name.Replace('/', Path.DirectorySeparatorChar);
-                string fullPath = Path.Combine(targetFolder, relativeFilePath);
+                byte[] bytes;
+                try
+                {
+                    bytes = Convert.FromBase64String(b64);
+                }
+                catch
+                {
+                    continue;
+                }
+
+                string cleanRelative = (r.NormalizedName.Length > 0 ? r.NormalizedName : r.Name).TrimStart('/', '\\');
+                string[] parts = cleanRelative.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries);
+
+                string fullPath = targetFolder;
+                for (int p = 0; p < parts.Length; p++)
+                {
+                    string safePart = string.Concat(parts[p].Split(Path.GetInvalidFileNameChars()));
+                    if (string.IsNullOrWhiteSpace(safePart)) safePart = "resource";
+                    fullPath = Path.Combine(fullPath, safePart);
+                }
 
                 string? dir = Path.GetDirectoryName(fullPath);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))

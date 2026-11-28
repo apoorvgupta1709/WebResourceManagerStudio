@@ -888,7 +888,8 @@ namespace WebResourceManagerStudio.UI
                 return;
             }
 
-            _currentSyncItems = _syncService.ScanLocalFolder(folder, _allResources);
+            var resourcesToScan = _filteredResources.Count > 0 ? _filteredResources : _allResources;
+            _currentSyncItems = _syncService.ScanLocalFolder(folder, resourcesToScan);
             dgvSync.DataSource = _currentSyncItems;
             lblStatus.Text = $"Folder scan complete: mapped {_currentSyncItems.Count} files.";
         }
@@ -915,9 +916,16 @@ namespace WebResourceManagerStudio.UI
                 Message = "Uploading local files to Dataverse...",
                 Work = (worker, args) =>
                 {
+                    worker.WorkerReportsProgress = true;
                     var updatedIds = new List<Guid>();
-                    foreach (var m in modified)
+                    for (int i = 0; i < modified.Count; i++)
                     {
+                        var m = modified[i];
+                        if (worker.WorkerReportsProgress)
+                        {
+                            try { worker.ReportProgress((int)((i + 1) * 100.0 / modified.Count), $"Uploading {m.WebResourceName}..."); } catch {}
+                        }
+
                         byte[] bytes = File.ReadAllBytes(m.LocalFilePath);
                         string b64 = Convert.ToBase64String(bytes);
 
@@ -934,6 +942,10 @@ namespace WebResourceManagerStudio.UI
                     {
                         _dataService.PublishAll(updatedIds);
                     }
+                },
+                ProgressChanged = (args) =>
+                {
+                    lblStatus.Text = args.UserState?.ToString() ?? "Uploading...";
                 },
                 PostWorkCallBack = (args) =>
                 {
@@ -952,7 +964,16 @@ namespace WebResourceManagerStudio.UI
 
         private void btnBatchExportSync_Click(object sender, EventArgs e)
         {
-            tsbExportZip_Click(sender, e);
+            string targetFolder = txtLocalFolderPath.Text.Trim();
+            if (string.IsNullOrEmpty(targetFolder) || !Directory.Exists(targetFolder))
+            {
+                using var fbd = new FolderBrowserDialog { Description = "Select Destination Folder to Export Web Resources" };
+                if (fbd.ShowDialog() != DialogResult.OK) return;
+                targetFolder = fbd.SelectedPath;
+                txtLocalFolderPath.Text = targetFolder;
+            }
+
+            ExportResourcesToDisk(targetFolder);
         }
 
         private void tsbExportZip_Click(object sender, EventArgs e)
@@ -960,32 +981,61 @@ namespace WebResourceManagerStudio.UI
             if (_dataService == null || _allResources.Count == 0) return;
 
             using var fbd = new FolderBrowserDialog { Description = "Select Destination Folder to Export Web Resources" };
-            if (fbd.ShowDialog() == DialogResult.OK)
+            if (fbd.ShowDialog() != DialogResult.OK) return;
+            ExportResourcesToDisk(fbd.SelectedPath);
+        }
+
+        private void ExportResourcesToDisk(string targetFolder)
+        {
+            if (_dataService == null) return;
+
+            var listToExport = _filteredResources.Count > 0 ? _filteredResources : _allResources;
+            if (listToExport.Count == 0)
             {
-                string targetFolder = fbd.SelectedPath;
-                progressBar.Visible = true;
-                progressBar.Style = ProgressBarStyle.Marquee;
-
-                WorkAsync(new WorkAsyncInfo
-                {
-                    Message = "Exporting web resources to disk...",
-                    Work = (worker, args) =>
-                    {
-                        _syncService.ExportWebResourcesToFolder(targetFolder, _filteredResources, _dataService, (pct, msg) => worker.ReportProgress(pct, msg));
-                    },
-                    PostWorkCallBack = (args) =>
-                    {
-                        progressBar.Visible = false;
-                        if (args.Error != null)
-                        {
-                            MessageBox.Show($"Export failed: {args.Error.Message}", "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            return;
-                        }
-
-                        MessageBox.Show($"Exported {_filteredResources.Count} web resources to:\n{targetFolder}", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                });
+                MessageBox.Show("No web resources available to export.", "Export", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
             }
+
+            progressBar.Visible = true;
+            progressBar.Style = ProgressBarStyle.Marquee;
+            lblStatus.Text = $"Exporting {listToExport.Count} web resources to disk...";
+
+            WorkAsync(new WorkAsyncInfo
+            {
+                Message = "Exporting web resources to disk...",
+                Work = (worker, args) =>
+                {
+                    worker.WorkerReportsProgress = true;
+                    _syncService.ExportWebResourcesToFolder(targetFolder, listToExport, _dataService, (pct, msg) =>
+                    {
+                        if (worker.WorkerReportsProgress)
+                        {
+                            try { worker.ReportProgress(pct, msg); } catch {}
+                        }
+                    });
+                },
+                ProgressChanged = (args) =>
+                {
+                    lblStatus.Text = args.UserState?.ToString() ?? "Exporting web resources...";
+                },
+                PostWorkCallBack = (args) =>
+                {
+                    progressBar.Visible = false;
+                    if (args.Error != null)
+                    {
+                        MessageBox.Show($"Export failed: {args.Error.Message}", "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    if (txtLocalFolderPath.Text.Trim().Equals(targetFolder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        btnScanSync_Click(this, EventArgs.Empty);
+                    }
+
+                    MessageBox.Show($"Successfully exported {listToExport.Count} web resources to:\n{targetFolder}", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    lblStatus.Text = $"Export complete: {listToExport.Count} resources written to disk.";
+                }
+            });
         }
 
         private void cbSolutionFilter_SelectedIndexChanged(object sender, EventArgs e)
