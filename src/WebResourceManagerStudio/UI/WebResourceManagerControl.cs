@@ -48,6 +48,12 @@ namespace WebResourceManagerStudio.UI
 
         private void WebResourceManagerControl_Load(object sender, EventArgs e)
         {
+            try
+            {
+                wbHtmlPreview.ScriptErrorsSuppressed = true;
+            }
+            catch {}
+
             SetupLinterGrid();
             SetupSyncGrid();
 
@@ -412,14 +418,20 @@ namespace WebResourceManagerStudio.UI
                     {
                         wbHtmlPreview.Visible = true;
                         picImagePreview.Visible = false;
-                        wbHtmlPreview.DocumentText = _activeResource.TextContent ?? "";
+                        if (!splitEditorPreview.Panel2Collapsed)
+                        {
+                            UpdateHtmlPreviewSafe(_activeResource.TextContent ?? "");
+                        }
                     }
                     // SVG Live Preview
                     else if (_activeResource.IsSvg)
                     {
                         wbHtmlPreview.Visible = true;
                         picImagePreview.Visible = false;
-                        wbHtmlPreview.DocumentText = $"<html><body style='margin:0;display:flex;align-items:center;justify-content:center;height:100vh;background:#F8FAFC;'>{_activeResource.TextContent}</body></html>";
+                        if (!splitEditorPreview.Panel2Collapsed)
+                        {
+                            UpdateHtmlPreviewSafe($"<html><body style='margin:0;display:flex;align-items:center;justify-content:center;height:100vh;background:#F8FAFC;'>{_activeResource.TextContent}</body></html>");
+                        }
                     }
                     else
                     {
@@ -670,12 +682,45 @@ namespace WebResourceManagerStudio.UI
             lblStatus.Text = $"Minified and compressed '{_activeResource.FileName}'.";
         }
 
+        private void UpdateHtmlPreviewSafe(string htmlContent)
+        {
+            try
+            {
+                wbHtmlPreview.ScriptErrorsSuppressed = true;
+                if (wbHtmlPreview.IsBusy)
+                {
+                    wbHtmlPreview.Stop();
+                }
+                wbHtmlPreview.DocumentText = htmlContent;
+            }
+            catch
+            {
+                // Suppress COMException (0x800700AA) during rapid state transitions
+            }
+        }
+
         private void tsbTogglePreview_Click(object sender, EventArgs e)
         {
             splitEditorPreview.Panel2Collapsed = !splitEditorPreview.Panel2Collapsed;
             if (!splitEditorPreview.Panel2Collapsed && _activeResource != null)
             {
-                DisplayActiveContent();
+                if (_activeResource.IsHtml)
+                {
+                    wbHtmlPreview.Visible = true;
+                    picImagePreview.Visible = false;
+                    UpdateHtmlPreviewSafe(_activeResource.TextContent ?? "");
+                }
+                else if (_activeResource.IsSvg)
+                {
+                    wbHtmlPreview.Visible = true;
+                    picImagePreview.Visible = false;
+                    UpdateHtmlPreviewSafe($"<html><body style='margin:0;display:flex;align-items:center;justify-content:center;height:100vh;background:#F8FAFC;'>{_activeResource.TextContent}</body></html>");
+                }
+                else if (_activeResource.IsImage)
+                {
+                    wbHtmlPreview.Visible = false;
+                    picImagePreview.Visible = true;
+                }
             }
         }
 

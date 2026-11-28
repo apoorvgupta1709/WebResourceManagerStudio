@@ -821,6 +821,7 @@ namespace WebResourceManagerStudio.UI
             this.wbHtmlPreview.Location = new System.Drawing.Point(0, 32);
             this.wbHtmlPreview.MinimumSize = new System.Drawing.Size(20, 20);
             this.wbHtmlPreview.Name = "wbHtmlPreview";
+            this.wbHtmlPreview.ScriptErrorsSuppressed = true;
             this.wbHtmlPreview.Size = new System.Drawing.Size(96, 68);
             this.wbHtmlPreview.TabIndex = 2;
             // 
