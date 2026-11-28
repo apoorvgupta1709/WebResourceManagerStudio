@@ -12,16 +12,16 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>WebResourceManagerStudio</PackageId>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <Title>WebResource Manager Studio for XrmToolBox</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
-    <Description>Modern, high-performance WebResource Manager &amp; Live Code Studio for Microsoft Dataverse &amp; Dynamics 365. Features solution-centric filtering, multi-tab code editor, live HTML/SVG preview, Dynamics 365 Xrm code linter &amp; deprecation detector, local folder repository live sync, and 1-click snapshot rollback.</Description>
+    <Description>Modern, high-performance WebResource Manager &amp; Live Code Studio for Microsoft Dataverse &amp; Dynamics 365. Features solution-centric filtering, multi-tab code editor, live HTML/SVG preview, Dynamics 365 Xrm code linter &amp; deprecation detector, local folder repository live sync, intelligent D365 Coding Assist &amp; Web API generator, and 1-click snapshot rollback.</Description>
     <PackageProjectUrl>https://github.com/apoorvgupta1709/WebResourceManagerStudio</PackageProjectUrl>
     <RepositoryUrl>https://github.com/apoorvgupta1709/WebResourceManagerStudio</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dynamics365;PowerApps;Dataverse;WebResource;JavaScript;HTML;CSS;SVG;CodeEditor;Sync;Linter;PublishXml</PackageTags>
-    <PackageReleaseNotes>v1.0.5: Added HTML web resource code auditing to D365 Linter, added Audit All Resources across solution, and double-click issue navigation to line.</PackageReleaseNotes>
+    <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dynamics365;PowerApps;Dataverse;WebResource;JavaScript;HTML;CSS;SVG;CodeEditor;Sync;Linter;PublishXml;CodingAssist;WebAPI</PackageTags>
+    <PackageReleaseNotes>v1.0.6: Added comprehensive D365 Coding Assist Studio with production code snippets library, interactive Web API query generator, automated Xrm.Page to formContext modernizer, error boundary try-catch wrapper, and 1-click editor quick snippets menu.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>

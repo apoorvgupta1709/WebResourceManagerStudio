@@ -43,19 +43,33 @@ Managing Dynamics 365 web resources via native Power Apps maker portals or legac
   - Dangerous synchronous `XMLHttpRequest` calls that freeze the browser UI.
   - Unsupported direct DOM manipulations (`document.getElementById`).
   - Production `debugger;` breakpoints and `eval()` execution hazards.
+- **Audit All Resources**: Scan every JavaScript and HTML web resource across the solution in a single click.
 
-### 4. Side-by-Side Version Diff Comparator
+### 4. Intelligent D365 Coding Assist & Web API Generator
+- **Production Code Snippets Library**: 20+ best-practice templates covering:
+  - Form Lifecycle: `OnLoad`, `OnChange` with dirty checking, `OnSave` with `preventDefault()`, Command Bar & Ribbon rules.
+  - Dataverse Web API: `retrieveRecord`, `retrieveMultipleRecords`, `createRecord` (with `@odata.bind`), `updateRecord`, `deleteRecord`, and `execute` Custom Actions.
+  - Control & UI Manipulation: Notifications (`setFormNotification`, `setNotification`), Field Visibility, Requirement level, Lock/Unlock, dynamic lookup filtering (`addCustomFilter`, `addPreSearch`).
+  - Dialogs & Navigation: `Xrm.Navigation.openAlertDialog`, `openConfirmDialog`, `openForm`, `navigateTo` side pane.
+  - Context & Security: User Security Role evaluation, Org settings, and safe parent `Xrm` bridge for HTML Web Resources.
+- **Interactive Web API Generator**: Select target table, operation, columns, and filter presets to instantly generate production-ready async/await JavaScript code.
+- **1-Click Smart Refactoring**:
+  - `⚡ Modernize Xrm.Page to formContext`: Automatically scans and converts legacy `Xrm.Page` calls to modern `formContext` standards.
+  - `🛡 Error Boundary Wrapper`: Wraps code or selection in robust `try-catch` with `Xrm.Navigation.openAlertDialog` error reporting.
+  - `⚡ Quick Snippets Dropdown`: Insert snippets into your active code directly from the editor toolbar without switching tabs.
+
+### 5. Side-by-Side Version Diff Comparator
 - Compare your active editor working draft against the currently published Dataverse copy.
 - Visual side-by-side display highlighting discrepancies.
 - **1-Click Revert**: Revert unsaved or broken drafts back to the published Dataverse state.
 
-### 5. Bidirectional Local Folder Disk Sync
+### 6. Bidirectional Local Folder Disk Sync
 - Select your local project directory (e.g. your local Git repository).
 - Scans and maps local files against Dataverse web resources by relative path or filename.
 - **1-Click Upload & Publish**: Automatically batches and publishes locally modified files to Dataverse.
 - **1-Click Download**: Back up and download Dataverse web resources to disk with directory structure preserved.
 
-### 6. Create & Delete Lifecycle Management
+### 7. Create & Delete Lifecycle Management
 - **Create Dialog**: Auto-fills customization prefix from active solution publisher, provides templates for JS, HTML, CSS, and SVG, and links to target solution via `AddSolutionComponentRequest`.
 - **Batch Publish**: Save and publish individual resources or execute transactional `PublishXml` across all modified resources.
 

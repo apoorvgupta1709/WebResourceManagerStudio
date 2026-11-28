@@ -19,6 +19,7 @@ namespace WebResourceManagerStudio.UI
         private WebResourceDataService? _dataService;
         private readonly WebResourceLinterService _linterService = new WebResourceLinterService();
         private readonly FolderSyncService _syncService = new FolderSyncService();
+        private readonly WebResourceCodingAssistService _codingAssistService = new WebResourceCodingAssistService();
 
         private List<SolutionItem> _solutions = new List<SolutionItem>();
         private List<WebResourceItem> _allResources = new List<WebResourceItem>();
@@ -56,6 +57,7 @@ namespace WebResourceManagerStudio.UI
 
             SetupLinterGrid();
             SetupSyncGrid();
+            SetupCodingAssist();
 
             cbTypeFilter.SelectedIndex = 0;
 
@@ -1269,6 +1271,329 @@ namespace WebResourceManagerStudio.UI
                     e.CellStyle.ForeColor = Color.FromArgb(3, 105, 161);
                 }
             }
+        }
+
+        private void SetupCodingAssist()
+        {
+            // 1. Categories
+            cboAssistCategory.Items.Clear();
+            foreach (var cat in _codingAssistService.GetCategories())
+            {
+                cboAssistCategory.Items.Add(cat);
+            }
+            if (cboAssistCategory.Items.Count > 0)
+            {
+                cboAssistCategory.SelectedIndex = 0;
+            }
+
+            // 2. Web API Operations
+            cboAssistOperation.Items.Clear();
+            cboAssistOperation.Items.Add("retrieveRecord (Single Record Async)");
+            cboAssistOperation.Items.Add("retrieveMultipleRecords (OData Query / FetchXml)");
+            cboAssistOperation.Items.Add("createRecord (With Lookups & Optionsets)");
+            cboAssistOperation.Items.Add("updateRecord (Update Attributes & Clear Lookups)");
+            cboAssistOperation.Items.Add("deleteRecord (With Confirmation)");
+            cboAssistOperation.SelectedIndex = 0;
+
+            // 3. Web API Filter Presets
+            cboAssistFilterPreset.Items.Clear();
+            cboAssistFilterPreset.Items.Add("statecode eq 0 (Active Records)");
+            cboAssistFilterPreset.Items.Add("statecode eq 1 (Inactive Records)");
+            cboAssistFilterPreset.Items.Add("createdon ge 2026-01-01 (Created this Year)");
+            cboAssistFilterPreset.Items.Add("statuscode eq 1 (Default Status)");
+            cboAssistFilterPreset.Items.Add("donotbulkemail eq false");
+            cboAssistFilterPreset.SelectedIndex = 0;
+
+            // 4. Dataverse Entity list (Populate common + loaded)
+            PopulateAssistEntities();
+
+            // 5. Setup Quick Snippets Menu in Editor Sub-toolbar
+            SetupQuickSnippetsMenu();
+        }
+
+        private void PopulateAssistEntities()
+        {
+            var entities = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "account", "contact", "lead", "opportunity", "incident", "quote",
+                "salesorder", "invoice", "product", "systemuser", "task", "phonecall",
+                "email", "appointment", "queue", "team", "businessunit", "annotation"
+            };
+
+            cboAssistEntity.Items.Clear();
+            foreach (var ent in entities.OrderBy(x => x))
+            {
+                cboAssistEntity.Items.Add(ent);
+            }
+            cboAssistEntity.SelectedIndex = 0;
+        }
+
+        private void SetupQuickSnippetsMenu()
+        {
+            cmsQuickSnippets.Items.Clear();
+
+            AddQuickSnippetItem("Form OnLoad Handler (Modern ES6)", "form_onload");
+            AddQuickSnippetItem("Field OnChange Handler with Dirty Check", "field_onchange");
+            AddQuickSnippetItem("Form OnSave Handler with preventDefault", "form_onsave");
+            AddQuickSnippetItem("Command Bar / Ribbon Action Rule", "ribbon_enable_rule");
+
+            cmsQuickSnippets.Items.Add(new ToolStripSeparator());
+
+            AddQuickSnippetItem("Xrm.WebApi.retrieveRecord", "webapi_retrieve_record");
+            AddQuickSnippetItem("Xrm.WebApi.retrieveMultipleRecords", "webapi_retrieve_multiple");
+            AddQuickSnippetItem("Xrm.WebApi.createRecord (Lookups & Payload)", "webapi_create_record");
+            AddQuickSnippetItem("Xrm.WebApi.updateRecord", "webapi_update_record");
+            AddQuickSnippetItem("Xrm.WebApi.deleteRecord", "webapi_delete_record");
+
+            cmsQuickSnippets.Items.Add(new ToolStripSeparator());
+
+            AddQuickSnippetItem("Xrm.Navigation Dialogs (Alert & Confirm)", "nav_dialogs");
+            AddQuickSnippetItem("Xrm.Navigation.openForm (Main / Quick Create)", "nav_openform");
+            AddQuickSnippetItem("Check Current User Security Roles", "user_security_role_check");
+            AddQuickSnippetItem("HTML Web Resource -> D365 Context Bridge", "html_d365_bridge");
+
+            cmsQuickSnippets.Items.Add(new ToolStripSeparator());
+
+            var mnuModernize = new ToolStripMenuItem("⚡ Modernize Xrm.Page to formContext");
+            mnuModernize.Click += (s, e) => ModernizeActiveScript();
+            cmsQuickSnippets.Items.Add(mnuModernize);
+
+            var mnuTryCatch = new ToolStripMenuItem("🛡 Wrap Selection in Error Boundary (Try-Catch)");
+            mnuTryCatch.Click += (s, e) => WrapSelectionInErrorBoundary();
+            cmsQuickSnippets.Items.Add(mnuTryCatch);
+
+            cmsQuickSnippets.Items.Add(new ToolStripSeparator());
+
+            var mnuOpenStudio = new ToolStripMenuItem("✨ Open Coding Assist Studio Tab...");
+            mnuOpenStudio.Font = new Font(cmsQuickSnippets.Font, FontStyle.Bold);
+            mnuOpenStudio.Click += (s, e) => { tabControlEditor.SelectedTab = tabAssist; };
+            cmsQuickSnippets.Items.Add(mnuOpenStudio);
+        }
+
+        private void AddQuickSnippetItem(string text, string snippetId)
+        {
+            var item = new ToolStripMenuItem(text);
+            item.Click += (s, e) =>
+            {
+                var snippet = _codingAssistService.Snippets.FirstOrDefault(x => x.Id == snippetId);
+                if (snippet != null)
+                {
+                    InsertCodeIntoActiveEditor(snippet.Code);
+                }
+            };
+            cmsQuickSnippets.Items.Add(item);
+        }
+
+        private void cboAssistCategory_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string category = cboAssistCategory.SelectedItem?.ToString() ?? "All Categories";
+            var snippets = _codingAssistService.FilterSnippets(category, "");
+
+            cboAssistSnippet.Items.Clear();
+            foreach (var snip in snippets)
+            {
+                cboAssistSnippet.Items.Add(snip);
+            }
+
+            if (cboAssistSnippet.Items.Count > 0)
+            {
+                cboAssistSnippet.SelectedIndex = 0;
+            }
+            else
+            {
+                txtSnippetPreview.Text = "";
+                lblSnippetTitle.Text = "No snippets found";
+                txtSnippetDesc.Text = "";
+            }
+        }
+
+        private void cboAssistSnippet_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cboAssistSnippet.SelectedItem is CodeSnippetItem snippet)
+            {
+                lblSnippetTitle.Text = snippet.Title;
+                txtSnippetDesc.Text = $"{snippet.Description}\r\n\r\nTags: {snippet.Tags}";
+                txtSnippetPreview.Text = snippet.Code;
+                lnkSnippetDoc.Text = string.IsNullOrEmpty(snippet.DocumentationUrl) 
+                    ? "📖 Microsoft Client API Documentation" 
+                    : $"📖 Official Microsoft Docs: {snippet.Title} ↗";
+                lnkSnippetDoc.Tag = snippet.DocumentationUrl;
+            }
+        }
+
+        private void btnInsertSnippet_Click(object sender, EventArgs e)
+        {
+            string codeToInsert = txtSnippetPreview.Text;
+            if (string.IsNullOrWhiteSpace(codeToInsert))
+            {
+                MessageBox.Show("Please select a snippet or generate Web API code first.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            InsertCodeIntoActiveEditor(codeToInsert);
+        }
+
+        private void InsertCodeIntoActiveEditor(string codeToInsert)
+        {
+            if (_activeResource == null && _allResources.Count > 0)
+            {
+                // Find first script or html web resource
+                var firstEditable = _allResources.FirstOrDefault(r => r.IsJavaScript || r.IsHtml);
+                if (firstEditable != null)
+                {
+                    LoadResourceIntoEditor(firstEditable);
+                }
+            }
+
+            if (_activeResource == null)
+            {
+                MessageBox.Show("Please select or load a Web Resource first to insert code.", "No Active Web Resource", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            tabControlEditor.SelectedTab = tabCodeEditor;
+
+            if (txtCodeEditor.SelectionLength > 0)
+            {
+                txtCodeEditor.SelectedText = codeToInsert;
+            }
+            else
+            {
+                int cursor = txtCodeEditor.SelectionStart;
+                if (cursor < 0) cursor = txtCodeEditor.Text.Length;
+
+                if (cursor > 0 && !txtCodeEditor.Text.EndsWith("\n") && !codeToInsert.StartsWith("\n"))
+                {
+                    codeToInsert = "\r\n" + codeToInsert;
+                }
+
+                txtCodeEditor.SelectedText = codeToInsert;
+            }
+
+            txtCodeEditor.Focus();
+            UpdateDirtyBadge();
+            lblStatus.Text = "Snippet successfully inserted into active script.";
+        }
+
+        private void btnCopySnippet_Click(object sender, EventArgs e)
+        {
+            if (!string.IsNullOrWhiteSpace(txtSnippetPreview.Text))
+            {
+                Clipboard.SetText(txtSnippetPreview.Text);
+                MessageBox.Show("Snippet code copied to clipboard!", "Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void btnModernizeActive_Click(object sender, EventArgs e)
+        {
+            ModernizeActiveScript();
+        }
+
+        private void ModernizeActiveScript()
+        {
+            if (_activeResource == null || string.IsNullOrEmpty(txtCodeEditor.Text))
+            {
+                MessageBox.Show("No active script loaded in editor to modernize.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string original = txtCodeEditor.Text;
+            string modernized = _codingAssistService.ModernizeLegacyXrmPage(original, out int count);
+
+            if (count > 0)
+            {
+                txtCodeEditor.Text = modernized;
+                UpdateDirtyBadge();
+                tabControlEditor.SelectedTab = tabCodeEditor;
+                MessageBox.Show($"Modernization complete!\r\n\r\nConverted {count} legacy 'Xrm.Page' reference(s) to modern 'formContext'.", "Modernization Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                lblStatus.Text = $"Modernized {count} Xrm.Page references.";
+            }
+            else
+            {
+                MessageBox.Show("Active script does not contain any legacy 'Xrm.Page' references. Already modern!", "Clean Code", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void btnWrapTryCatchInAssist_Click(object sender, EventArgs e)
+        {
+            WrapSelectionInErrorBoundary();
+        }
+
+        private void WrapSelectionInErrorBoundary()
+        {
+            if (_activeResource == null || string.IsNullOrEmpty(txtCodeEditor.Text))
+            {
+                MessageBox.Show("No active script loaded in editor.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string selected = txtCodeEditor.SelectedText;
+            if (!string.IsNullOrWhiteSpace(selected))
+            {
+                txtCodeEditor.SelectedText = _codingAssistService.WrapWithTryCatch(selected, _activeResource.FileName);
+            }
+            else
+            {
+                txtCodeEditor.Text = _codingAssistService.WrapWithTryCatch(txtCodeEditor.Text, _activeResource.FileName);
+            }
+
+            tabControlEditor.SelectedTab = tabCodeEditor;
+            UpdateDirtyBadge();
+            lblStatus.Text = "Wrapped script in D365 Error Boundary.";
+            MessageBox.Show("Successfully wrapped code in robust Dynamics 365 Error Boundary with Xrm.Navigation.openAlertDialog fallback.", "Error Boundary Applied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnGenerateWebApi_Click(object sender, EventArgs e)
+        {
+            string opText = cboAssistOperation.SelectedItem?.ToString() ?? "retrieveRecord";
+            string op = "retrieverecord";
+            if (opText.StartsWith("retrieveMultiple", StringComparison.OrdinalIgnoreCase)) op = "retrievemultiple";
+            else if (opText.StartsWith("createRecord", StringComparison.OrdinalIgnoreCase)) op = "createrecord";
+            else if (opText.StartsWith("updateRecord", StringComparison.OrdinalIgnoreCase)) op = "updaterecord";
+            else if (opText.StartsWith("deleteRecord", StringComparison.OrdinalIgnoreCase)) op = "deleterecord";
+
+            string entity = cboAssistEntity.Text.Trim();
+            if (string.IsNullOrEmpty(entity)) entity = "account";
+
+            string cols = txtAssistColumns.Text.Trim();
+            string filter = cboAssistFilterPreset.Text.Trim();
+            int bracketIdx = filter.IndexOf('(');
+            if (bracketIdx > 0)
+            {
+                filter = filter.Substring(0, bracketIdx).Trim();
+            }
+
+            string generated = _codingAssistService.GenerateWebApiCall(op, entity, cols, filter);
+            txtSnippetPreview.Text = generated;
+            lblSnippetTitle.Text = $"Generated Web API: {op} on '{entity}'";
+            txtSnippetDesc.Text = $"Custom generated asynchronous Dataverse Web API call for entity '{entity}'. Ready to insert or copy.";
+            lnkSnippetDoc.Text = "📖 Microsoft Dataverse Web API Client Reference ↗";
+            lnkSnippetDoc.Tag = "https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi";
+        }
+
+        private void lnkSnippetDoc_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        {
+            string url = lnkSnippetDoc.Tag?.ToString() ?? "https://learn.microsoft.com/power-apps/developer/model-driven-apps/clientapi/reference/";
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch {}
+        }
+
+        private void tsbCodingAssist_Click(object sender, EventArgs e)
+        {
+            tabControlEditor.SelectedTab = tabAssist;
+        }
+
+        private void btnQuickAssist_Click(object sender, EventArgs e)
+        {
+            tabControlEditor.SelectedTab = tabAssist;
+        }
+
+        private void btnQuickSnippets_Click(object sender, EventArgs e)
+        {
+            cmsQuickSnippets.Show(btnQuickSnippets, 0, btnQuickSnippets.Height);
         }
 
         private void tsbClose_Click(object sender, EventArgs e)

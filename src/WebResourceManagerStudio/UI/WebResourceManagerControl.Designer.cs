@@ -101,6 +101,38 @@ namespace WebResourceManagerStudio.UI
             this.btnScanSync = new System.Windows.Forms.Button();
             this.btnBatchUploadSync = new System.Windows.Forms.Button();
             this.btnBatchExportSync = new System.Windows.Forms.Button();
+            this.tsbCodingAssist = new System.Windows.Forms.ToolStripButton();
+            this.btnQuickSnippets = new System.Windows.Forms.Button();
+            this.btnQuickAssist = new System.Windows.Forms.Button();
+            this.cmsQuickSnippets = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.tabAssist = new System.Windows.Forms.TabPage();
+            this.pnlAssistTop = new System.Windows.Forms.Panel();
+            this.lblAssistCategory = new System.Windows.Forms.Label();
+            this.cboAssistCategory = new System.Windows.Forms.ComboBox();
+            this.lblAssistSnippet = new System.Windows.Forms.Label();
+            this.cboAssistSnippet = new System.Windows.Forms.ComboBox();
+            this.btnInsertSnippet = new System.Windows.Forms.Button();
+            this.btnCopySnippet = new System.Windows.Forms.Button();
+            this.btnModernizeActive = new System.Windows.Forms.Button();
+            this.splitAssist = new System.Windows.Forms.SplitContainer();
+            this.grpSnippetMeta = new System.Windows.Forms.GroupBox();
+            this.lblSnippetTitle = new System.Windows.Forms.Label();
+            this.txtSnippetDesc = new System.Windows.Forms.TextBox();
+            this.lnkSnippetDoc = new System.Windows.Forms.LinkLabel();
+            this.grpWebApiGenerator = new System.Windows.Forms.GroupBox();
+            this.lblAssistEntity = new System.Windows.Forms.Label();
+            this.cboAssistEntity = new System.Windows.Forms.ComboBox();
+            this.lblAssistOperation = new System.Windows.Forms.Label();
+            this.cboAssistOperation = new System.Windows.Forms.ComboBox();
+            this.lblAssistColumns = new System.Windows.Forms.Label();
+            this.txtAssistColumns = new System.Windows.Forms.TextBox();
+            this.lblAssistFilter = new System.Windows.Forms.Label();
+            this.cboAssistFilterPreset = new System.Windows.Forms.ComboBox();
+            this.btnGenerateWebApi = new System.Windows.Forms.Button();
+            this.btnWrapTryCatchInAssist = new System.Windows.Forms.Button();
+            this.pnlSnippetPreviewHeader = new System.Windows.Forms.Panel();
+            this.lblAssistPreviewTitle = new System.Windows.Forms.Label();
+            this.txtSnippetPreview = new System.Windows.Forms.RichTextBox();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.lblStatus = new System.Windows.Forms.ToolStripStatusLabel();
             this.progressBar = new System.Windows.Forms.ToolStripProgressBar();
@@ -140,6 +172,15 @@ namespace WebResourceManagerStudio.UI
             this.tabSync.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSync)).BeginInit();
             this.pnlSyncTop.SuspendLayout();
+            this.tabAssist.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.splitAssist)).BeginInit();
+            this.splitAssist.Panel1.SuspendLayout();
+            this.splitAssist.Panel2.SuspendLayout();
+            this.splitAssist.SuspendLayout();
+            this.pnlAssistTop.SuspendLayout();
+            this.grpSnippetMeta.SuspendLayout();
+            this.grpWebApiGenerator.SuspendLayout();
+            this.pnlSnippetPreviewHeader.SuspendLayout();
             this.statusStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -159,6 +200,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbCompress,
             this.tsbTogglePreview,
             this.tsbRunLinter,
+            this.tsbCodingAssist,
             this.toolStripSeparator2,
             this.tsbDelete,
             this.tsbExportZip,
@@ -260,6 +302,16 @@ namespace WebResourceManagerStudio.UI
             this.tsbRunLinter.Size = new System.Drawing.Size(130, 24);
             this.tsbRunLinter.Text = "🛡 D365 Linter";
             this.tsbRunLinter.Click += new System.EventHandler(this.tsbRunLinter_Click);
+            // 
+            // tsbCodingAssist
+            // 
+            this.tsbCodingAssist.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.tsbCodingAssist.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(165)))), ((int)(((byte)(233)))));
+            this.tsbCodingAssist.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.tsbCodingAssist.Name = "tsbCodingAssist";
+            this.tsbCodingAssist.Size = new System.Drawing.Size(140, 24);
+            this.tsbCodingAssist.Text = "✨ Coding Assist";
+            this.tsbCodingAssist.Click += new System.EventHandler(this.tsbCodingAssist_Click);
             // 
             // toolStripSeparator2
             // 
@@ -679,6 +731,7 @@ namespace WebResourceManagerStudio.UI
             this.tabControlEditor.Controls.Add(this.tabCodeEditor);
             this.tabControlEditor.Controls.Add(this.tabDiff);
             this.tabControlEditor.Controls.Add(this.tabLinter);
+            this.tabControlEditor.Controls.Add(this.tabAssist);
             this.tabControlEditor.Controls.Add(this.tabSync);
             this.tabControlEditor.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControlEditor.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -764,6 +817,8 @@ namespace WebResourceManagerStudio.UI
             // pnlEditorSubToolbar
             // 
             this.pnlEditorSubToolbar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.pnlEditorSubToolbar.Controls.Add(this.btnQuickAssist);
+            this.pnlEditorSubToolbar.Controls.Add(this.btnQuickSnippets);
             this.pnlEditorSubToolbar.Controls.Add(this.lblActiveFileMeta);
             this.pnlEditorSubToolbar.Controls.Add(this.lblActiveFilePath);
             this.pnlEditorSubToolbar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -771,6 +826,36 @@ namespace WebResourceManagerStudio.UI
             this.pnlEditorSubToolbar.Name = "pnlEditorSubToolbar";
             this.pnlEditorSubToolbar.Size = new System.Drawing.Size(912, 36);
             this.pnlEditorSubToolbar.TabIndex = 0;
+            // 
+            // btnQuickSnippets
+            // 
+            this.btnQuickSnippets.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnQuickSnippets.BackColor = System.Drawing.Color.White;
+            this.btnQuickSnippets.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnQuickSnippets.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.btnQuickSnippets.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(165)))), ((int)(((byte)(233)))));
+            this.btnQuickSnippets.Location = new System.Drawing.Point(670, 5);
+            this.btnQuickSnippets.Name = "btnQuickSnippets";
+            this.btnQuickSnippets.Size = new System.Drawing.Size(105, 26);
+            this.btnQuickSnippets.TabIndex = 2;
+            this.btnQuickSnippets.Text = "⚡ Snippets ▾";
+            this.btnQuickSnippets.UseVisualStyleBackColor = false;
+            this.btnQuickSnippets.Click += new System.EventHandler(this.btnQuickSnippets_Click);
+            // 
+            // btnQuickAssist
+            // 
+            this.btnQuickAssist.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnQuickAssist.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(165)))), ((int)(((byte)(233)))));
+            this.btnQuickAssist.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnQuickAssist.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.btnQuickAssist.ForeColor = System.Drawing.Color.White;
+            this.btnQuickAssist.Location = new System.Drawing.Point(783, 5);
+            this.btnQuickAssist.Name = "btnQuickAssist";
+            this.btnQuickAssist.Size = new System.Drawing.Size(120, 26);
+            this.btnQuickAssist.TabIndex = 3;
+            this.btnQuickAssist.Text = "✨ Coding Assist";
+            this.btnQuickAssist.UseVisualStyleBackColor = false;
+            this.btnQuickAssist.Click += new System.EventHandler(this.btnQuickAssist_Click);
             // 
             // lblActiveFilePath
             // 
@@ -788,7 +873,7 @@ namespace WebResourceManagerStudio.UI
             this.lblActiveFileMeta.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblActiveFileMeta.AutoSize = true;
             this.lblActiveFileMeta.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
-            this.lblActiveFileMeta.Location = new System.Drawing.Point(620, 8);
+            this.lblActiveFileMeta.Location = new System.Drawing.Point(450, 8);
             this.lblActiveFileMeta.Name = "lblActiveFileMeta";
             this.lblActiveFileMeta.Size = new System.Drawing.Size(0, 20);
             this.lblActiveFileMeta.TabIndex = 1;
@@ -1044,6 +1129,379 @@ namespace WebResourceManagerStudio.UI
             this.lblLinterSummary.TabIndex = 0;
             this.lblLinterSummary.Text = "Code analysis: 0 issues detected in active script.";
             // 
+            // tabAssist
+            // 
+            this.tabAssist.Controls.Add(this.splitAssist);
+            this.tabAssist.Controls.Add(this.pnlAssistTop);
+            this.tabAssist.Location = new System.Drawing.Point(4, 29);
+            this.tabAssist.Name = "tabAssist";
+            this.tabAssist.Padding = new System.Windows.Forms.Padding(3);
+            this.tabAssist.Size = new System.Drawing.Size(918, 473);
+            this.tabAssist.TabIndex = 3;
+            this.tabAssist.Text = "✨ D365 Coding Assist";
+            this.tabAssist.UseVisualStyleBackColor = true;
+            // 
+            // pnlAssistTop
+            // 
+            this.pnlAssistTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.pnlAssistTop.Controls.Add(this.btnModernizeActive);
+            this.pnlAssistTop.Controls.Add(this.btnCopySnippet);
+            this.pnlAssistTop.Controls.Add(this.btnInsertSnippet);
+            this.pnlAssistTop.Controls.Add(this.cboAssistSnippet);
+            this.pnlAssistTop.Controls.Add(this.lblAssistSnippet);
+            this.pnlAssistTop.Controls.Add(this.cboAssistCategory);
+            this.pnlAssistTop.Controls.Add(this.lblAssistCategory);
+            this.pnlAssistTop.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlAssistTop.Location = new System.Drawing.Point(3, 3);
+            this.pnlAssistTop.Name = "pnlAssistTop";
+            this.pnlAssistTop.Size = new System.Drawing.Size(912, 44);
+            this.pnlAssistTop.TabIndex = 0;
+            // 
+            // lblAssistCategory
+            // 
+            this.lblAssistCategory.AutoSize = true;
+            this.lblAssistCategory.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblAssistCategory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblAssistCategory.Location = new System.Drawing.Point(6, 12);
+            this.lblAssistCategory.Name = "lblAssistCategory";
+            this.lblAssistCategory.Size = new System.Drawing.Size(73, 19);
+            this.lblAssistCategory.TabIndex = 0;
+            this.lblAssistCategory.Text = "Category:";
+            // 
+            // cboAssistCategory
+            // 
+            this.cboAssistCategory.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cboAssistCategory.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cboAssistCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboAssistCategory.FormattingEnabled = true;
+            this.cboAssistCategory.Location = new System.Drawing.Point(82, 8);
+            this.cboAssistCategory.Name = "cboAssistCategory";
+            this.cboAssistCategory.Size = new System.Drawing.Size(185, 28);
+            this.cboAssistCategory.TabIndex = 1;
+            this.cboAssistCategory.SelectedIndexChanged += new System.EventHandler(this.cboAssistCategory_SelectedIndexChanged);
+            // 
+            // lblAssistSnippet
+            // 
+            this.lblAssistSnippet.AutoSize = true;
+            this.lblAssistSnippet.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblAssistSnippet.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.lblAssistSnippet.Location = new System.Drawing.Point(276, 12);
+            this.lblAssistSnippet.Name = "lblAssistSnippet";
+            this.lblAssistSnippet.Size = new System.Drawing.Size(63, 19);
+            this.lblAssistSnippet.TabIndex = 2;
+            this.lblAssistSnippet.Text = "Snippet:";
+            // 
+            // cboAssistSnippet
+            // 
+            this.cboAssistSnippet.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cboAssistSnippet.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cboAssistSnippet.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboAssistSnippet.FormattingEnabled = true;
+            this.cboAssistSnippet.Location = new System.Drawing.Point(342, 8);
+            this.cboAssistSnippet.Name = "cboAssistSnippet";
+            this.cboAssistSnippet.Size = new System.Drawing.Size(215, 28);
+            this.cboAssistSnippet.TabIndex = 3;
+            this.cboAssistSnippet.SelectedIndexChanged += new System.EventHandler(this.cboAssistSnippet_SelectedIndexChanged);
+            // 
+            // btnInsertSnippet
+            // 
+            this.btnInsertSnippet.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(5)))), ((int)(((byte)(150)))), ((int)(((byte)(105)))));
+            this.btnInsertSnippet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnInsertSnippet.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnInsertSnippet.ForeColor = System.Drawing.Color.White;
+            this.btnInsertSnippet.Location = new System.Drawing.Point(565, 7);
+            this.btnInsertSnippet.Name = "btnInsertSnippet";
+            this.btnInsertSnippet.Size = new System.Drawing.Size(145, 30);
+            this.btnInsertSnippet.TabIndex = 4;
+            this.btnInsertSnippet.Text = "➕ Insert into Editor";
+            this.btnInsertSnippet.UseVisualStyleBackColor = false;
+            this.btnInsertSnippet.Click += new System.EventHandler(this.btnInsertSnippet_Click);
+            // 
+            // btnCopySnippet
+            // 
+            this.btnCopySnippet.BackColor = System.Drawing.Color.White;
+            this.btnCopySnippet.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCopySnippet.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.btnCopySnippet.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.btnCopySnippet.Location = new System.Drawing.Point(716, 7);
+            this.btnCopySnippet.Name = "btnCopySnippet";
+            this.btnCopySnippet.Size = new System.Drawing.Size(95, 30);
+            this.btnCopySnippet.TabIndex = 5;
+            this.btnCopySnippet.Text = "📋 Copy";
+            this.btnCopySnippet.UseVisualStyleBackColor = false;
+            this.btnCopySnippet.Click += new System.EventHandler(this.btnCopySnippet_Click);
+            // 
+            // btnModernizeActive
+            // 
+            this.btnModernizeActive.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnModernizeActive.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(124)))), ((int)(((byte)(58)))), ((int)(((byte)(237)))));
+            this.btnModernizeActive.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnModernizeActive.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold);
+            this.btnModernizeActive.ForeColor = System.Drawing.Color.White;
+            this.btnModernizeActive.Location = new System.Drawing.Point(816, 7);
+            this.btnModernizeActive.Name = "btnModernizeActive";
+            this.btnModernizeActive.Size = new System.Drawing.Size(90, 30);
+            this.btnModernizeActive.TabIndex = 6;
+            this.btnModernizeActive.Text = "⚡ Modernize";
+            this.btnModernizeActive.UseVisualStyleBackColor = false;
+            this.btnModernizeActive.Click += new System.EventHandler(this.btnModernizeActive_Click);
+            // 
+            // splitAssist
+            // 
+            this.splitAssist.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitAssist.Location = new System.Drawing.Point(3, 47);
+            this.splitAssist.Name = "splitAssist";
+            // 
+            // splitAssist.Panel1
+            // 
+            this.splitAssist.Panel1.Controls.Add(this.grpWebApiGenerator);
+            this.splitAssist.Panel1.Controls.Add(this.grpSnippetMeta);
+            // 
+            // splitAssist.Panel2
+            // 
+            this.splitAssist.Panel2.Controls.Add(this.txtSnippetPreview);
+            this.splitAssist.Panel2.Controls.Add(this.pnlSnippetPreviewHeader);
+            this.splitAssist.Size = new System.Drawing.Size(912, 423);
+            this.splitAssist.SplitterDistance = 370;
+            this.splitAssist.TabIndex = 1;
+            // 
+            // grpSnippetMeta
+            // 
+            this.grpSnippetMeta.Controls.Add(this.lnkSnippetDoc);
+            this.grpSnippetMeta.Controls.Add(this.txtSnippetDesc);
+            this.grpSnippetMeta.Controls.Add(this.lblSnippetTitle);
+            this.grpSnippetMeta.Dock = System.Windows.Forms.DockStyle.Top;
+            this.grpSnippetMeta.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.grpSnippetMeta.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.grpSnippetMeta.Location = new System.Drawing.Point(0, 0);
+            this.grpSnippetMeta.Name = "grpSnippetMeta";
+            this.grpSnippetMeta.Size = new System.Drawing.Size(370, 130);
+            this.grpSnippetMeta.TabIndex = 0;
+            this.grpSnippetMeta.TabStop = false;
+            this.grpSnippetMeta.Text = "Snippet Overview & Best Practice";
+            // 
+            // lblSnippetTitle
+            // 
+            this.lblSnippetTitle.AutoSize = true;
+            this.lblSnippetTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblSnippetTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(165)))), ((int)(((byte)(233)))));
+            this.lblSnippetTitle.Location = new System.Drawing.Point(8, 20);
+            this.lblSnippetTitle.Name = "lblSnippetTitle";
+            this.lblSnippetTitle.Size = new System.Drawing.Size(147, 20);
+            this.lblSnippetTitle.TabIndex = 0;
+            this.lblSnippetTitle.Text = "Select or configure...";
+            // 
+            // txtSnippetDesc
+            // 
+            this.txtSnippetDesc.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtSnippetDesc.BackColor = System.Drawing.Color.White;
+            this.txtSnippetDesc.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtSnippetDesc.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.txtSnippetDesc.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(85)))), ((int)(((byte)(105)))));
+            this.txtSnippetDesc.Location = new System.Drawing.Point(10, 42);
+            this.txtSnippetDesc.Multiline = true;
+            this.txtSnippetDesc.Name = "txtSnippetDesc";
+            this.txtSnippetDesc.ReadOnly = true;
+            this.txtSnippetDesc.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtSnippetDesc.Size = new System.Drawing.Size(350, 56);
+            this.txtSnippetDesc.TabIndex = 1;
+            // 
+            // lnkSnippetDoc
+            // 
+            this.lnkSnippetDoc.AutoSize = true;
+            this.lnkSnippetDoc.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lnkSnippetDoc.LinkColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
+            this.lnkSnippetDoc.Location = new System.Drawing.Point(8, 105);
+            this.lnkSnippetDoc.Name = "lnkSnippetDoc";
+            this.lnkSnippetDoc.Size = new System.Drawing.Size(256, 19);
+            this.lnkSnippetDoc.TabIndex = 2;
+            this.lnkSnippetDoc.TabStop = true;
+            this.lnkSnippetDoc.Text = "📖 Official Microsoft Client API Docs ↗";
+            this.lnkSnippetDoc.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkSnippetDoc_LinkClicked);
+            // 
+            // grpWebApiGenerator
+            // 
+            this.grpWebApiGenerator.Controls.Add(this.btnWrapTryCatchInAssist);
+            this.grpWebApiGenerator.Controls.Add(this.btnGenerateWebApi);
+            this.grpWebApiGenerator.Controls.Add(this.cboAssistFilterPreset);
+            this.grpWebApiGenerator.Controls.Add(this.lblAssistFilter);
+            this.grpWebApiGenerator.Controls.Add(this.txtAssistColumns);
+            this.grpWebApiGenerator.Controls.Add(this.lblAssistColumns);
+            this.grpWebApiGenerator.Controls.Add(this.cboAssistOperation);
+            this.grpWebApiGenerator.Controls.Add(this.lblAssistOperation);
+            this.grpWebApiGenerator.Controls.Add(this.cboAssistEntity);
+            this.grpWebApiGenerator.Controls.Add(this.lblAssistEntity);
+            this.grpWebApiGenerator.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grpWebApiGenerator.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.grpWebApiGenerator.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.grpWebApiGenerator.Location = new System.Drawing.Point(0, 130);
+            this.grpWebApiGenerator.Name = "grpWebApiGenerator";
+            this.grpWebApiGenerator.Size = new System.Drawing.Size(370, 293);
+            this.grpWebApiGenerator.TabIndex = 1;
+            this.grpWebApiGenerator.TabStop = false;
+            this.grpWebApiGenerator.Text = "🚀 Interactive Web API Generator";
+            // 
+            // lblAssistEntity
+            // 
+            this.lblAssistEntity.AutoSize = true;
+            this.lblAssistEntity.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblAssistEntity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblAssistEntity.Location = new System.Drawing.Point(8, 22);
+            this.lblAssistEntity.Name = "lblAssistEntity";
+            this.lblAssistEntity.Size = new System.Drawing.Size(86, 19);
+            this.lblAssistEntity.TabIndex = 0;
+            this.lblAssistEntity.Text = "Target Entity:";
+            // 
+            // cboAssistEntity
+            // 
+            this.cboAssistEntity.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.cboAssistEntity.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cboAssistEntity.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cboAssistEntity.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cboAssistEntity.FormattingEnabled = true;
+            this.cboAssistEntity.Location = new System.Drawing.Point(10, 42);
+            this.cboAssistEntity.Name = "cboAssistEntity";
+            this.cboAssistEntity.Size = new System.Drawing.Size(350, 27);
+            this.cboAssistEntity.TabIndex = 1;
+            // 
+            // lblAssistOperation
+            // 
+            this.lblAssistOperation.AutoSize = true;
+            this.lblAssistOperation.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblAssistOperation.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblAssistOperation.Location = new System.Drawing.Point(8, 72);
+            this.lblAssistOperation.Name = "lblAssistOperation";
+            this.lblAssistOperation.Size = new System.Drawing.Size(79, 19);
+            this.lblAssistOperation.TabIndex = 2;
+            this.lblAssistOperation.Text = "Operation:";
+            // 
+            // cboAssistOperation
+            // 
+            this.cboAssistOperation.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.cboAssistOperation.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cboAssistOperation.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cboAssistOperation.FormattingEnabled = true;
+            this.cboAssistOperation.Location = new System.Drawing.Point(10, 92);
+            this.cboAssistOperation.Name = "cboAssistOperation";
+            this.cboAssistOperation.Size = new System.Drawing.Size(350, 27);
+            this.cboAssistOperation.TabIndex = 3;
+            // 
+            // lblAssistColumns
+            // 
+            this.lblAssistColumns.AutoSize = true;
+            this.lblAssistColumns.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblAssistColumns.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblAssistColumns.Location = new System.Drawing.Point(8, 122);
+            this.lblAssistColumns.Name = "lblAssistColumns";
+            this.lblAssistColumns.Size = new System.Drawing.Size(155, 19);
+            this.lblAssistColumns.TabIndex = 4;
+            this.lblAssistColumns.Text = "Select Columns ($select):";
+            // 
+            // txtAssistColumns
+            // 
+            this.txtAssistColumns.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtAssistColumns.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.txtAssistColumns.Location = new System.Drawing.Point(10, 142);
+            this.txtAssistColumns.Name = "txtAssistColumns";
+            this.txtAssistColumns.Size = new System.Drawing.Size(350, 26);
+            this.txtAssistColumns.TabIndex = 5;
+            this.txtAssistColumns.Text = "name,telephone1,createdon";
+            // 
+            // lblAssistFilter
+            // 
+            this.lblAssistFilter.AutoSize = true;
+            this.lblAssistFilter.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.lblAssistFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
+            this.lblAssistFilter.Location = new System.Drawing.Point(8, 172);
+            this.lblAssistFilter.Name = "lblAssistFilter";
+            this.lblAssistFilter.Size = new System.Drawing.Size(142, 19);
+            this.lblAssistFilter.TabIndex = 6;
+            this.lblAssistFilter.Text = "Filter Preset ($filter):";
+            // 
+            // cboAssistFilterPreset
+            // 
+            this.cboAssistFilterPreset.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.cboAssistFilterPreset.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cboAssistFilterPreset.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cboAssistFilterPreset.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.cboAssistFilterPreset.FormattingEnabled = true;
+            this.cboAssistFilterPreset.Location = new System.Drawing.Point(10, 192);
+            this.cboAssistFilterPreset.Name = "cboAssistFilterPreset";
+            this.cboAssistFilterPreset.Size = new System.Drawing.Size(350, 27);
+            this.cboAssistFilterPreset.TabIndex = 7;
+            // 
+            // btnGenerateWebApi
+            // 
+            this.btnGenerateWebApi.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnGenerateWebApi.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(235)))));
+            this.btnGenerateWebApi.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGenerateWebApi.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.btnGenerateWebApi.ForeColor = System.Drawing.Color.White;
+            this.btnGenerateWebApi.Location = new System.Drawing.Point(10, 226);
+            this.btnGenerateWebApi.Name = "btnGenerateWebApi";
+            this.btnGenerateWebApi.Size = new System.Drawing.Size(350, 28);
+            this.btnGenerateWebApi.TabIndex = 8;
+            this.btnGenerateWebApi.Text = "⚡ Generate Web API Snippet";
+            this.btnGenerateWebApi.UseVisualStyleBackColor = false;
+            this.btnGenerateWebApi.Click += new System.EventHandler(this.btnGenerateWebApi_Click);
+            // 
+            // btnWrapTryCatchInAssist
+            // 
+            this.btnWrapTryCatchInAssist.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnWrapTryCatchInAssist.BackColor = System.Drawing.Color.White;
+            this.btnWrapTryCatchInAssist.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnWrapTryCatchInAssist.Font = new System.Drawing.Font("Segoe UI", 8F);
+            this.btnWrapTryCatchInAssist.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.btnWrapTryCatchInAssist.Location = new System.Drawing.Point(10, 258);
+            this.btnWrapTryCatchInAssist.Name = "btnWrapTryCatchInAssist";
+            this.btnWrapTryCatchInAssist.Size = new System.Drawing.Size(350, 28);
+            this.btnWrapTryCatchInAssist.TabIndex = 9;
+            this.btnWrapTryCatchInAssist.Text = "🛡 Wrap Active Code in Error Boundary";
+            this.btnWrapTryCatchInAssist.UseVisualStyleBackColor = false;
+            this.btnWrapTryCatchInAssist.Click += new System.EventHandler(this.btnWrapTryCatchInAssist_Click);
+            // 
+            // pnlSnippetPreviewHeader
+            // 
+            this.pnlSnippetPreviewHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(241)))), ((int)(((byte)(245)))), ((int)(((byte)(249)))));
+            this.pnlSnippetPreviewHeader.Controls.Add(this.lblAssistPreviewTitle);
+            this.pnlSnippetPreviewHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlSnippetPreviewHeader.Location = new System.Drawing.Point(0, 0);
+            this.pnlSnippetPreviewHeader.Name = "pnlSnippetPreviewHeader";
+            this.pnlSnippetPreviewHeader.Size = new System.Drawing.Size(538, 28);
+            this.pnlSnippetPreviewHeader.TabIndex = 0;
+            // 
+            // lblAssistPreviewTitle
+            // 
+            this.lblAssistPreviewTitle.AutoSize = true;
+            this.lblAssistPreviewTitle.Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblAssistPreviewTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(41)))), ((int)(((byte)(59)))));
+            this.lblAssistPreviewTitle.Location = new System.Drawing.Point(8, 5);
+            this.lblAssistPreviewTitle.Name = "lblAssistPreviewTitle";
+            this.lblAssistPreviewTitle.Size = new System.Drawing.Size(332, 19);
+            this.lblAssistPreviewTitle.TabIndex = 0;
+            this.lblAssistPreviewTitle.Text = "Code Snippet / Generated Code (JavaScript ES6+)";
+            // 
+            // txtSnippetPreview
+            // 
+            this.txtSnippetPreview.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(250)))), ((int)(((byte)(252)))));
+            this.txtSnippetPreview.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtSnippetPreview.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtSnippetPreview.Font = new System.Drawing.Font("Consolas", 10F);
+            this.txtSnippetPreview.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(23)))), ((int)(((byte)(42)))));
+            this.txtSnippetPreview.Location = new System.Drawing.Point(0, 28);
+            this.txtSnippetPreview.Name = "txtSnippetPreview";
+            this.txtSnippetPreview.Size = new System.Drawing.Size(538, 395);
+            this.txtSnippetPreview.TabIndex = 1;
+            this.txtSnippetPreview.Text = "";
+            this.txtSnippetPreview.WordWrap = false;
+            // 
             // tabSync
             // 
             this.tabSync.Controls.Add(this.dgvSync);
@@ -1052,7 +1510,7 @@ namespace WebResourceManagerStudio.UI
             this.tabSync.Name = "tabSync";
             this.tabSync.Padding = new System.Windows.Forms.Padding(3);
             this.tabSync.Size = new System.Drawing.Size(918, 473);
-            this.tabSync.TabIndex = 3;
+            this.tabSync.TabIndex = 4;
             this.tabSync.Text = "📁 Local Folder Disk Sync";
             this.tabSync.UseVisualStyleBackColor = true;
             // 
@@ -1252,6 +1710,19 @@ namespace WebResourceManagerStudio.UI
             ((System.ComponentModel.ISupportInitialize)(this.dgvSync)).EndInit();
             this.pnlSyncTop.ResumeLayout(false);
             this.pnlSyncTop.PerformLayout();
+            this.tabAssist.ResumeLayout(false);
+            this.splitAssist.Panel1.ResumeLayout(false);
+            this.splitAssist.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitAssist)).EndInit();
+            this.splitAssist.ResumeLayout(false);
+            this.pnlAssistTop.ResumeLayout(false);
+            this.pnlAssistTop.PerformLayout();
+            this.grpSnippetMeta.ResumeLayout(false);
+            this.grpSnippetMeta.PerformLayout();
+            this.grpWebApiGenerator.ResumeLayout(false);
+            this.grpWebApiGenerator.PerformLayout();
+            this.pnlSnippetPreviewHeader.ResumeLayout(false);
+            this.pnlSnippetPreviewHeader.PerformLayout();
             this.statusStrip1.ResumeLayout(false);
             this.statusStrip1.PerformLayout();
             this.ResumeLayout(false);
@@ -1272,6 +1743,7 @@ namespace WebResourceManagerStudio.UI
         private System.Windows.Forms.ToolStripButton tsbCompress;
         private System.Windows.Forms.ToolStripButton tsbTogglePreview;
         private System.Windows.Forms.ToolStripButton tsbRunLinter;
+        private System.Windows.Forms.ToolStripButton tsbCodingAssist;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
         private System.Windows.Forms.ToolStripButton tsbDelete;
         private System.Windows.Forms.ToolStripButton tsbExportZip;
@@ -1316,6 +1788,9 @@ namespace WebResourceManagerStudio.UI
         private System.Windows.Forms.Panel pnlEditorSubToolbar;
         private System.Windows.Forms.Label lblActiveFilePath;
         private System.Windows.Forms.Label lblActiveFileMeta;
+        private System.Windows.Forms.Button btnQuickSnippets;
+        private System.Windows.Forms.Button btnQuickAssist;
+        private System.Windows.Forms.ContextMenuStrip cmsQuickSnippets;
         private System.Windows.Forms.Panel pnlPreviewRight;
         private System.Windows.Forms.PictureBox picImagePreview;
         private System.Windows.Forms.WebBrowser wbHtmlPreview;
@@ -1335,6 +1810,34 @@ namespace WebResourceManagerStudio.UI
         private System.Windows.Forms.Button btnScanAllSolution;
         private System.Windows.Forms.Button btnApplyQuickFix;
         private System.Windows.Forms.Label lblLinterSummary;
+        private System.Windows.Forms.TabPage tabAssist;
+        private System.Windows.Forms.Panel pnlAssistTop;
+        private System.Windows.Forms.Label lblAssistCategory;
+        private System.Windows.Forms.ComboBox cboAssistCategory;
+        private System.Windows.Forms.Label lblAssistSnippet;
+        private System.Windows.Forms.ComboBox cboAssistSnippet;
+        private System.Windows.Forms.Button btnInsertSnippet;
+        private System.Windows.Forms.Button btnCopySnippet;
+        private System.Windows.Forms.Button btnModernizeActive;
+        private System.Windows.Forms.SplitContainer splitAssist;
+        private System.Windows.Forms.GroupBox grpSnippetMeta;
+        private System.Windows.Forms.Label lblSnippetTitle;
+        private System.Windows.Forms.TextBox txtSnippetDesc;
+        private System.Windows.Forms.LinkLabel lnkSnippetDoc;
+        private System.Windows.Forms.GroupBox grpWebApiGenerator;
+        private System.Windows.Forms.Label lblAssistEntity;
+        private System.Windows.Forms.ComboBox cboAssistEntity;
+        private System.Windows.Forms.Label lblAssistOperation;
+        private System.Windows.Forms.ComboBox cboAssistOperation;
+        private System.Windows.Forms.Label lblAssistColumns;
+        private System.Windows.Forms.TextBox txtAssistColumns;
+        private System.Windows.Forms.Label lblAssistFilter;
+        private System.Windows.Forms.ComboBox cboAssistFilterPreset;
+        private System.Windows.Forms.Button btnGenerateWebApi;
+        private System.Windows.Forms.Button btnWrapTryCatchInAssist;
+        private System.Windows.Forms.Panel pnlSnippetPreviewHeader;
+        private System.Windows.Forms.Label lblAssistPreviewTitle;
+        private System.Windows.Forms.RichTextBox txtSnippetPreview;
         private System.Windows.Forms.TabPage tabSync;
         private System.Windows.Forms.DataGridView dgvSync;
         private System.Windows.Forms.Panel pnlSyncTop;
