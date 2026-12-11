@@ -12,7 +12,7 @@
 
     <!-- NuGet Package Properties -->
     <PackageId>WebResourceManagerStudio</PackageId>
-    <Version>1.0.6</Version>
+    <Version>1.0.7</Version>
     <Title>WebResource Manager Studio for XrmToolBox</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
@@ -21,14 +21,14 @@
     <RepositoryUrl>https://github.com/apoorvgupta1709/WebResourceManagerStudio</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dynamics365;PowerApps;Dataverse;WebResource;JavaScript;HTML;CSS;SVG;CodeEditor;Sync;Linter;PublishXml;CodingAssist;WebAPI</PackageTags>
-    <PackageReleaseNotes>v1.0.6: Added comprehensive D365 Coding Assist Studio with production code snippets library, interactive Web API query generator, automated Xrm.Page to formContext modernizer, error boundary try-catch wrapper, and 1-click editor quick snippets menu.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.0.7: Implemented IPayPalPlugin on control and prevented Sponsor / LinkedIn toolbar buttons from overflowing.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageReadmeFile>README.md</PackageReadmeFile>
 
-    <!-- Logo & Icon Specification (Dual Format for XrmToolBox Portal Compliance) -->
-    <PackageIcon>icon.png</PackageIcon>
+    <!-- Logo & Icon Specification -->
     <PackageIconUrl>https://raw.githubusercontent.com/apoorvgupta1709/WebResourceManagerStudio/main/icon.png</PackageIconUrl>
+    <NoWarn>$(NoWarn);NU5048</NoWarn>
 
     <!-- Package Layout Compliance for XrmToolBox Portal -->
     <IncludeBuildOutput>false</IncludeBuildOutput>

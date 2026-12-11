@@ -220,7 +220,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbLoad.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbLoad.Name = "tsbLoad";
             this.tsbLoad.Size = new System.Drawing.Size(158, 24);
-            this.tsbLoad.Text = "⟳ Load Resources";
+            this.tsbLoad.Text = "⟳ Load";
             this.tsbLoad.Click += new System.EventHandler(this.tsbLoad_Click);
             // 
             // tsbNew
@@ -238,7 +238,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbSave.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbSave.Name = "tsbSave";
             this.tsbSave.Size = new System.Drawing.Size(107, 24);
-            this.tsbSave.Text = "💾 Save Draft";
+            this.tsbSave.Text = "💾 Save";
             this.tsbSave.Click += new System.EventHandler(this.tsbSave_Click);
             // 
             // tsbPublish
@@ -248,7 +248,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbPublish.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbPublish.Name = "tsbPublish";
             this.tsbPublish.Size = new System.Drawing.Size(144, 24);
-            this.tsbPublish.Text = "🚀 Publish Current";
+            this.tsbPublish.Text = "🚀 Publish";
             this.tsbPublish.Click += new System.EventHandler(this.tsbPublish_Click);
             // 
             // tsbPublishAll
@@ -258,7 +258,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbPublishAll.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbPublishAll.Name = "tsbPublishAll";
             this.tsbPublishAll.Size = new System.Drawing.Size(175, 24);
-            this.tsbPublishAll.Text = "⚡ Save & Publish All";
+            this.tsbPublishAll.Text = "⚡ Save & Publish";
             this.tsbPublishAll.Click += new System.EventHandler(this.tsbPublishAll_Click);
             // 
             // toolStripSeparator1
@@ -281,7 +281,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbCompress.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbCompress.Name = "tsbCompress";
             this.tsbCompress.Size = new System.Drawing.Size(94, 24);
-            this.tsbCompress.Text = "🗜 Compress";
+            this.tsbCompress.Text = "🗜 Minify";
             this.tsbCompress.Click += new System.EventHandler(this.tsbCompress_Click);
             // 
             // tsbTogglePreview
@@ -290,7 +290,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbTogglePreview.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbTogglePreview.Name = "tsbTogglePreview";
             this.tsbTogglePreview.Size = new System.Drawing.Size(125, 24);
-            this.tsbTogglePreview.Text = "👁 Live Preview";
+            this.tsbTogglePreview.Text = "👁 Preview";
             this.tsbTogglePreview.Click += new System.EventHandler(this.tsbTogglePreview_Click);
             // 
             // tsbRunLinter
@@ -300,7 +300,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbRunLinter.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbRunLinter.Name = "tsbRunLinter";
             this.tsbRunLinter.Size = new System.Drawing.Size(130, 24);
-            this.tsbRunLinter.Text = "🛡 D365 Linter";
+            this.tsbRunLinter.Text = "🛡 Linter";
             this.tsbRunLinter.Click += new System.EventHandler(this.tsbRunLinter_Click);
             // 
             // tsbCodingAssist
@@ -310,7 +310,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbCodingAssist.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbCodingAssist.Name = "tsbCodingAssist";
             this.tsbCodingAssist.Size = new System.Drawing.Size(140, 24);
-            this.tsbCodingAssist.Text = "✨ Coding Assist";
+            this.tsbCodingAssist.Text = "✨ Code Assist";
             this.tsbCodingAssist.Click += new System.EventHandler(this.tsbCodingAssist_Click);
             // 
             // toolStripSeparator2
@@ -333,7 +333,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbExportZip.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbExportZip.Name = "tsbExportZip";
             this.tsbExportZip.Size = new System.Drawing.Size(95, 24);
-            this.tsbExportZip.Text = "📦 Export...";
+            this.tsbExportZip.Text = "📦 Export";
             this.tsbExportZip.Click += new System.EventHandler(this.tsbExportZip_Click);
             // 
             // tsbClose
@@ -342,6 +342,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbClose.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(116)))), ((int)(((byte)(139)))));
             this.tsbClose.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbClose.Name = "tsbClose";
+            this.tsbClose.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
             this.tsbClose.Size = new System.Drawing.Size(63, 24);
             this.tsbClose.Text = "✕ Close";
             this.tsbClose.Click += new System.EventHandler(this.tsbClose_Click);
@@ -353,6 +354,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbLinkedIn.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(102)))), ((int)(((byte)(194)))));
             this.tsbLinkedIn.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbLinkedIn.Name = "tsbLinkedIn";
+            this.tsbLinkedIn.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
             this.tsbLinkedIn.Size = new System.Drawing.Size(93, 24);
             this.tsbLinkedIn.Text = "🔗 LinkedIn";
             this.tsbLinkedIn.ToolTipText = "Connect with Apoorv Gupta on LinkedIn (https://www.linkedin.com/in/apoorv-gupta-298825185/)";
@@ -365,6 +367,7 @@ namespace WebResourceManagerStudio.UI
             this.tsbSponsor.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(219)))), ((int)(((byte)(39)))), ((int)(((byte)(119)))));
             this.tsbSponsor.ImageTransparentColor = System.Drawing.Color.Magenta;
             this.tsbSponsor.Name = "tsbSponsor";
+            this.tsbSponsor.Overflow = System.Windows.Forms.ToolStripItemOverflow.Never;
             this.tsbSponsor.Size = new System.Drawing.Size(127, 24);
             this.tsbSponsor.Text = "❤ Sponsor / Pro";
             this.tsbSponsor.Click += new System.EventHandler(this.tsbSponsor_Click);

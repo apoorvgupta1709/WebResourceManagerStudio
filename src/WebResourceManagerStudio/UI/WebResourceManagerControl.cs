@@ -8,14 +8,17 @@ using System.Windows.Forms;
 using Microsoft.Xrm.Sdk;
 using McTools.Xrm.Connection;
 using XrmToolBox.Extensibility;
+using XrmToolBox.Extensibility.Interfaces;
 using WebResourceManagerStudio.Helpers;
 using WebResourceManagerStudio.Models;
 using WebResourceManagerStudio.Services;
 
 namespace WebResourceManagerStudio.UI
 {
-    public partial class WebResourceManagerControl : PluginControlBase
+    public partial class WebResourceManagerControl : PluginControlBase, IPayPalPlugin
     {
+        public string DonationDescription => "Support WebResource Manager Studio & Unlock Pro Features";
+        public string EmailAccount => "https://github.com/sponsors/apoorvgupta1709";
         private WebResourceDataService? _dataService;
         private readonly WebResourceLinterService _linterService = new WebResourceLinterService();
         private readonly FolderSyncService _syncService = new FolderSyncService();
